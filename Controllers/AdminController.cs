@@ -169,9 +169,21 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
     {
         await using var tx = await db.Database.BeginTransactionAsync();
         var p = await db.Products.FindAsync(id); if (p is null) return NotFound();
-        if (await db.OrderItems.AnyAsync(i => i.ProductId == id) || await db.SavedProducts.AnyAsync(i=>i.ProductId==id) || await db.ProductReviews.AnyAsync(i=>i.ProductId==id)) { p.IsActive = false; TempData["Success"] = "Admin_Archived"; }
-        else db.Products.Remove(p);
         try {
+            if (!p.IsActive)
+            {
+                // Permanent delete of an archived product. Order history keeps its name/price snapshot;
+                // only the link back to the product is removed (OrderItem.ProductId becomes NULL).
+                await db.SavedProducts.Where(i => i.ProductId == id).ExecuteDeleteAsync();
+                await db.ProductReviews.Where(i => i.ProductId == id).ExecuteDeleteAsync();
+                await db.OrderItems.Where(i => i.ProductId == id).ExecuteUpdateAsync(s => s.SetProperty(i => i.ProductId, (int?)null));
+                db.Products.Remove(p);
+                TempData["Success"] = "Admin_Deleted_Permanently";
+                await db.SaveChangesAsync(); await audit.LogAsync("PERMANENT_DELETE", "Product", $"Product {id}: {p.Slug}"); await tx.CommitAsync();
+                return RedirectToAction(nameof(Products), new { page = Math.Clamp(page, 1, 100000), categoryId });
+            }
+            if (await db.OrderItems.AnyAsync(i => i.ProductId == id) || await db.SavedProducts.AnyAsync(i=>i.ProductId==id) || await db.ProductReviews.AnyAsync(i=>i.ProductId==id)) { p.IsActive = false; TempData["Success"] = "Admin_Archived"; }
+            else db.Products.Remove(p);
             await db.SaveChangesAsync(); await audit.LogAsync("DELETE_OR_ARCHIVE", "Product", $"Product {id}: {p.Slug}"); await tx.CommitAsync();
         } catch (DbUpdateException) { await tx.RollbackAsync(); TempData["Error"] = "Error_InUse"; }
         return RedirectToAction(nameof(Products), new { page = Math.Clamp(page, 1, 100000), categoryId });

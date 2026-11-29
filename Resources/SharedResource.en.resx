@@ -117,4 +117,7 @@
   <data name="Cm_Current_Selling" xml:space="preserve"><value>Current customer price: {0} EGP</value></data>
   <data name="Cm_Admin_Takeover_Note" xml:space="preserve"><value>Content manager's base price: {0} EGP (markup {1}%). The field shows the customer price; saving adopts it as the final price.</value></data>
   <data name="Cm_BasePrice_Note" xml:space="preserve"><value>Base {0} + {1}%</value></data>
+  <data name="Delete_Permanently" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="Admin_Confirm_PermanentDelete" xml:space="preserve"><value>Delete permanently? The product will be removed from the store forever and cannot be restored. Order history stays unchanged.</value></data>
+  <data name="Admin_Deleted_Permanently" xml:space="preserve"><value>Permanently deleted. Order history is unchanged.</value></data>
 </root>

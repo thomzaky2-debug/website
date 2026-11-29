@@ -43,7 +43,7 @@ document.querySelectorAll('[data-view-toggle]').forEach(toggle=>{
 });
 document.querySelector('#audit-search')?.addEventListener('input',function(){const q=this.value.toLocaleLowerCase();document.querySelectorAll('#audit-table tbody tr').forEach(r=>r.hidden=!r.textContent.toLocaleLowerCase().includes(q));}, { signal: lifecycle.signal });
 document.querySelectorAll('[data-preview]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.detail-image').src=b.dataset.preview;document.querySelectorAll('[data-preview]').forEach(node=>node.setAttribute('aria-pressed',String(node===b)));const zoom=document.querySelector('[data-product-zoom]');if(zoom)zoom.href=b.dataset.preview;}, { signal: lifecycle.signal }));
-document.querySelectorAll('[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(document.documentElement.lang==='ar'?'تأكيد هذا الإجراء؟':'Confirm this action?'))e.preventDefault();}, { signal: lifecycle.signal }));
+document.querySelectorAll('[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{const msg=f.dataset.confirmMessage||(document.documentElement.lang==='ar'?'تأكيد هذا الإجراء؟':'Confirm this action?');if(!confirm(msg))e.preventDefault();}, { signal: lifecycle.signal }));
 
 const shipping=document.querySelector('#shipping-method');
 const useWalletToggle=document.querySelector('#use-wallet');
