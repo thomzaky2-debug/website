@@ -1,6 +1,8 @@
 (function () {
-  // Pull-to-refresh for the installed admin app (standalone display mode only).
+  // Pull-to-refresh for the installed admin app (standalone PWA or Android WebView app).
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // The Android admin app is a plain WebView (UA contains "wv"), which has no native pull-to-refresh either.
+  standalone = standalone || /; wv\)/.test(navigator.userAgent);
   if (!standalone) return;
   document.documentElement.classList.add('ptr-enabled');
   var THRESHOLD = 70, MAX = 110;
