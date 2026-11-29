@@ -69,7 +69,7 @@
   <data name="Order_Save_Tracking" xml:space="preserve"><value>Save shipping details</value></data>
   <data name="Order_Shipped_Help" xml:space="preserve"><value>The order is shipped and the customer was notified. Edit the carrier or tracking number here if needed, and tap Confirm delivery when it arrives.</value></data>
   <data name="Staff" xml:space="preserve"><value>Staff</value></data>
-  <data name="Staff_Intro" xml:space="preserve"><value>Content managers manage the product catalog only. Add an account by email here, and remove access from the same page.</value></data>
+  <data name="Staff_Intro" xml:space="preserve"><value>Content managers manage the product catalog only. Create their account here with a password, or add an existing account by email. Remove access from the same page.</value></data>
   <data name="Staff_Email_Label" xml:space="preserve"><value>Account email</value></data>
   <data name="Staff_Email_Placeholder" xml:space="preserve"><value>name@example.com</value></data>
   <data name="Staff_Add" xml:space="preserve"><value>Add content manager</value></data>

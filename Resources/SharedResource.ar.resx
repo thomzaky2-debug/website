@@ -69,7 +69,7 @@
   <data name="Order_Save_Tracking" xml:space="preserve"><value>حفظ بيانات الشحن</value></data>
   <data name="Order_Shipped_Help" xml:space="preserve"><value>الطلب اتشحن والعميل اتبلّغ. لو عايز تعدّل شركة التوصيل أو رقم التتبع عدّلهم هنا، ولما الطلب يوصل اضغط تأكيد التوصيل.</value></data>
   <data name="Staff" xml:space="preserve"><value>الفريق</value></data>
-  <data name="Staff_Intro" xml:space="preserve"><value>مدير المحتوى بيدير المنتجات بس. ضيف الحساب بالبريد من هنا، واسحب الصلاحية من نفس الصفحة.</value></data>
+  <data name="Staff_Intro" xml:space="preserve"><value>مدير المحتوى بيدير المنتجات بس. اعمل حسابه من هنا بباسورد، أو ضيف حساب موجود بالبريد، واسحب الصلاحية من نفس الصفحة.</value></data>
   <data name="Staff_Email_Label" xml:space="preserve"><value>بريد الحساب</value></data>
   <data name="Staff_Email_Placeholder" xml:space="preserve"><value>name@example.com</value></data>
   <data name="Staff_Add" xml:space="preserve"><value>إضافة مدير محتوى</value></data>
