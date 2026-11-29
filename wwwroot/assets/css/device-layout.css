@@ -204,3 +204,12 @@ main :where(form, aside, article, fieldset, .field, .editor-main-column, .editor
 @media (hover: none) {
   .product:hover, .product:hover img, .primary-button:hover, .btn-primary:hover { transform: none !important; }
 }
+
+/* Admin pull-to-refresh (standalone app) */
+.admin-site, .ptr-enabled { overscroll-behavior-y: contain; }
+.ptr-indicator { position: fixed; top: env(safe-area-inset-top, 0px); inset-inline-start: 50%; left: 50%; width: 40px; height: 40px; margin: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--surface, #fff); color: var(--muted, #5b6b7a); border: 1px solid var(--line, #d7dde3); box-shadow: 0 4px 14px rgba(0,0,0,.18); transform: translate(-50%, -60px); opacity: 0; pointer-events: none; z-index: 1000; }
+.ptr-indicator.ptr-animate { transition: transform .22s ease, opacity .22s ease; }
+.ptr-indicator.ptr-ready { color: var(--primary, #0d8a84); }
+.ptr-indicator.ptr-loading svg { animation: ptr-spin .8s linear infinite; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ptr-indicator.ptr-loading svg { animation: none; } }
