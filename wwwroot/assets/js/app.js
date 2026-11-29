@@ -336,7 +336,34 @@ if(productBuyForm){
  quantity.addEventListener('input',()=>{if(quantity.checkValidity()&&quantity.value!=='')subtotal.textContent=new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(productBuyForm.dataset.unitAmount)*Number(quantity.value))+' EGP';}, { signal: lifecycle.signal });
 }
 const productZoom=document.querySelector('[data-product-zoom]'),imageDialog=document.querySelector('.product-image-dialog');
-productZoom?.addEventListener('click',event=>{if(typeof imageDialog?.showModal!=='function')return;event.preventDefault();imageDialog.querySelector('img').src=productZoom.href;imageDialog.showModal();}, { signal: lifecycle.signal });
+if(imageDialog){
+ const zoomImg=imageDialog.querySelector('img'),zoomPrev=imageDialog.querySelector('[data-zoom-prev]'),zoomNext=imageDialog.querySelector('[data-zoom-next]');
+ const gallerySources=()=>[...document.querySelectorAll('.gallery-thumbs [data-preview]')].map(b=>b.dataset.preview);
+ let zoomIndex=0;
+ const isRtl=()=>document.documentElement.dir==='rtl';
+ const showZoom=index=>{
+  const gallery=gallerySources();if(!gallery.length)return;
+  zoomIndex=(index+gallery.length)%gallery.length;
+  zoomImg.src=gallery[zoomIndex];
+ };
+ const syncZoomNav=()=>{const multiple=gallerySources().length>1;if(zoomPrev)zoomPrev.hidden=!multiple;if(zoomNext)zoomNext.hidden=!multiple;};
+ productZoom?.addEventListener('click',event=>{if(typeof imageDialog.showModal!=='function')return;event.preventDefault();const gallery=gallerySources();const current=gallery.indexOf(productZoom.href);if(current>=0)showZoom(current);else zoomImg.src=productZoom.href;syncZoomNav();imageDialog.showModal();}, { signal: lifecycle.signal });
+ zoomPrev?.addEventListener('click',()=>showZoom(zoomIndex-1), { signal: lifecycle.signal });
+ zoomNext?.addEventListener('click',()=>showZoom(zoomIndex+1), { signal: lifecycle.signal });
+ imageDialog.addEventListener('keydown',event=>{
+  if(event.key==='ArrowRight'){event.preventDefault();showZoom(zoomIndex+(isRtl()?-1:1));}
+  else if(event.key==='ArrowLeft'){event.preventDefault();showZoom(zoomIndex+(isRtl()?1:-1));}
+ }, { signal: lifecycle.signal });
+ let zoomTouchX=null;
+ imageDialog.addEventListener('touchstart',event=>{zoomTouchX=event.changedTouches[0].clientX;}, { signal: lifecycle.signal, passive:true });
+ imageDialog.addEventListener('touchend',event=>{
+  if(zoomTouchX===null)return;
+  const delta=event.changedTouches[0].clientX-zoomTouchX;zoomTouchX=null;
+  if(Math.abs(delta)<40)return;
+  const swipedTowardsInlineStart=isRtl()?delta>0:delta<0;
+  showZoom(zoomIndex+(swipedTowardsInlineStart?1:-1));
+ }, { signal: lifecycle.signal, passive:true });
+}
 imageDialog?.querySelector('[data-close-zoom]')?.addEventListener('click',()=>imageDialog.close(), { signal: lifecycle.signal });
 imageDialog?.addEventListener('click',event=>{if(event.target===imageDialog){const bounds=imageDialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)imageDialog.close();}}, { signal: lifecycle.signal });
 
