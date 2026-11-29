@@ -543,8 +543,8 @@ Check(!EmailOtp.ShouldDeferSignInForEmailGate(emailVerified, emailConfirmed: fal
     // ---- content manager markup: base price x (1 + percent), one shared function, before offers ----
     Check(OfferPricing.Selling(250m,true,40m)==350m,"content manager markup: 250 base at 40 percent sells at 350");
     Check(OfferPricing.Selling(250m,false,40m)==250m,"markup leaves admin-priced products untouched");
-    Check(OfferPricing.Selling(99.99m,true,0m)==99.99m,"zero percent markup is a no-op");
-    Check(OfferPricing.Selling(33.33m,true,33m)==44.33m,"markup rounds to piasters");
+    Check(OfferPricing.Selling(99.99m,true,0m)==100m,"zero percent markup still rounds a content manager price to the nearest 5");
+    Check(OfferPricing.Selling(33.33m,true,33m)==45m,"markup result rounds to the nearest 5");Check(OfferPricing.Selling(145m,true,40m)==205m,"145 base at 40 percent is 203, rounds to 205");Check(OfferPricing.Round5(202m)==200m && OfferPricing.Round5(203m)==205m && OfferPricing.Round5(252.5m)==255m && OfferPricing.Round5(2.49m)==5m,"nearest 5 with halves up and a 5 minimum");
     var cmSettings=await db.StoreSettings.OrderBy(s=>s.Id).FirstOrDefaultAsync();
     if(cmSettings is null){cmSettings=new StoreSettings();db.StoreSettings.Add(cmSettings);}
     cmSettings.ContentManagerMarkupPercent=40m;
@@ -554,7 +554,7 @@ Check(!EmailOtp.ShouldDeferSignInForEmailGate(emailVerified, emailConfirmed: fal
     OfferContext.MarkupPercent=40m;
     var cmLoaded=await db.Products.Include(x=>x.Category).ThenInclude(x=>x.Translations).Include(x=>x.Translations).SingleAsync(x=>x.Id==cmProduct.Id);
     var cmCard=CatalogService.Card(cmLoaded);
-    Check(cmCard.Price==140m && cmCard.OldPrice==168m,"product card marks up content manager base and compare prices");
+    Check(cmCard.Price==140m && cmCard.OldPrice==170m,"product card marks up content manager base and compare prices, rounded to the nearest 5");
     db.Offers.Add(new Offer{TitleEn="CM sale",TitleAr="x",Kind=OfferKinds.Percent,Value=50m,Scope=OfferScopes.Products,ProductIds=cmProduct.Id.ToString(),IsActive=true});
     await db.SaveChangesAsync();
     OfferContext.Live=await new OfferService(db).LiveAsync();
