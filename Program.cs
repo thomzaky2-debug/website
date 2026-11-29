@@ -55,7 +55,6 @@ builder.Services.ConfigureApplicationCookie(o => {
     o.SlidingExpiration = true;
     o.LoginPath = "/Account/Login";
     o.Events.OnSigningIn = context => AuthCookieEvents.OnSigningInAsync(context);
-    o.Events.OnCheckSlidingExpiration = context => AuthCookieEvents.OnCheckSlidingExpirationAsync(context);
     o.Events.OnValidatePrincipal = context => AuthCookieEvents.OnValidatePrincipalAsync(context);
     o.Events.OnRedirectToLogin = context => {
         var admin = context.Request.Path.StartsWithSegments("/Admin") || context.Request.Path.StartsWithSegments("/StoreAdmin");

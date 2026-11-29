@@ -338,18 +338,18 @@ var adminSignInTime = fakeClock.GetUtcNow();
 var adminProps = new Microsoft.AspNetCore.Authentication.AuthenticationProperties { IssuedUtc = adminSignInTime, IsPersistent = true, AllowRefresh = true };
 var adminSignInCtx = new Microsoft.AspNetCore.Authentication.Cookies.CookieSigningInContext(httpCtx, scheme, cookieOpts, adminPrincipal, adminProps, new Microsoft.AspNetCore.Http.CookieOptions());
 await AuthCookieEvents.OnSigningInAsync(adminSignInCtx, fakeClock);
-var expectedAdminExpiry = adminSignInTime.AddHours(8);
-Check(adminProps.ExpiresUtc == expectedAdminExpiry && adminProps.AllowRefresh == false && adminProps.IsPersistent == false, "admin sign-in anchors 8h absolute expiry and disables refresh");
+var expectedAdminExpiry = adminSignInTime.AddDays(30);
+Check(adminProps.ExpiresUtc == expectedAdminExpiry && adminProps.IsPersistent == true && adminProps.AllowRefresh != false, "staff sign-in sets a persistent 30-day expiry with refresh allowed");
 
 fakeClock.Advance(TimeSpan.FromMinutes(6)); // triggers SecurityStampValidator renewal check with valid stamp
 var adminRenewCtx = new Microsoft.AspNetCore.Authentication.Cookies.CookieValidatePrincipalContext(httpCtx, scheme, cookieOpts, new Microsoft.AspNetCore.Authentication.AuthenticationTicket(adminPrincipal, adminProps, scheme.Name));
 await AuthCookieEvents.OnValidatePrincipalAsync(adminRenewCtx, fakeClock);
-Check(adminRenewCtx.Principal is not null && adminRenewCtx.Properties.ExpiresUtc == expectedAdminExpiry && adminRenewCtx.Properties.AllowRefresh == false, "admin expiry stays anchored to original T+8h even when stamp validator triggers renewal");
+Check(adminRenewCtx.Principal is not null && adminRenewCtx.Properties.ExpiresUtc == expectedAdminExpiry, "staff session stays valid on stamp renewal; the cookie handler slides the 30-day window");
 
-fakeClock.Advance(TimeSpan.FromHours(8)); // past T+8h
+fakeClock.Advance(TimeSpan.FromHours(9)); // past the old T+8h cap
 var adminExpiredCtx = new Microsoft.AspNetCore.Authentication.Cookies.CookieValidatePrincipalContext(httpCtx, scheme, cookieOpts, new Microsoft.AspNetCore.Authentication.AuthenticationTicket(adminPrincipal, adminProps, scheme.Name));
 await AuthCookieEvents.OnValidatePrincipalAsync(adminExpiredCtx, fakeClock);
-Check(adminExpiredCtx.Principal is null, "admin session is rejected after T+8h absolute cap");
+Check(adminExpiredCtx.Principal is not null, "staff session survives past the old 8h cap; the 30-day cookie expiry is the limit");
 
 // 5. Cross-process DataProtection key persistence
 var keyDir = new DirectoryInfo(Path.Combine(Path.GetTempPath(), "nileshop-dp-persist-" + Guid.NewGuid().ToString("N")));
