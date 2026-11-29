@@ -69,5 +69,6 @@
 <script src="~/assets/js/async-updates.js" asp-append-version="true"></script>
 <script src="~/assets/js/custom-select.js" asp-append-version="true"></script>
 <script src="~/assets/js/shop-view.js" asp-append-version="true"></script><script src="~/assets/js/app.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts", required:false)
+@if (LanguagePreferences.IsAdminContext(Context) || Context.Request.Path.StartsWithSegments("/OffersAdmin")) {<script src="~/assets/js/admin-ptr.js" asp-append-version="true"></script>}
 @if (LanguagePreferences.IsAdminContext(Context)) {<script nonce="@Context.Items["CspNonce"]">if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js');});}</script>}
 </body></html>
