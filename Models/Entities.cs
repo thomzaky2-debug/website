@@ -25,6 +25,8 @@ public class Product
     [Required, MaxLength(200)] public string Slug { get; set; } = "";
     public decimal Price { get; set; }
     public decimal? OldPrice { get; set; }
+    // True when Price/OldPrice are a content manager's base cost: the customer-facing price applies the store markup on top at read and checkout time.
+    public bool PriceIsContentManagerBase { get; set; }
     public int StockQuantity { get; set; }
     [MaxLength(500)] public string? ImageUrl { get; set; }
     public int CategoryId { get; set; }

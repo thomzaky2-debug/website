@@ -256,6 +256,34 @@
       </form>
 
       <form asp-action="Settings" method="post" data-async-form class="settings-store-form">
+        <input type="hidden" name="section" value="content-pricing"/>
+        <section id="content-pricing" class="settings-section panel settings-card">
+          <header class="settings-card-head settings-card-head-split">
+            <div class="settings-card-title-group">
+              <span class="settings-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </span>
+              <div>
+                <h2>@Localizer["Settings_ContentPricing"]</h2>
+                <p class="muted">@Localizer["Settings_ContentPricing_Hint"]</p>
+              </div>
+            </div>
+          </header>
+          <div class="settings-grid">
+            <div class="settings-field wide settings-compact-field">
+              <label asp-for="ContentManagerMarkupPercent">@Localizer["Cm_MarkupPercent_Label"] (%)</label>
+              <input asp-for="ContentManagerMarkupPercent" type="number" step="0.01" min="0" max="1000" required/>
+              <small class="muted">@Localizer["Cm_MarkupPercent_Help"]</small>
+              <span asp-validation-for="ContentManagerMarkupPercent"></span>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button type="submit" class="primary-button">@Localizer["Save"]</button>
+          </div>
+        </section>
+      </form>
+
+      <form asp-action="Settings" method="post" data-async-form class="settings-store-form">
         <input type="hidden" name="section" value="delivery"/>
         <section id="delivery" class="settings-section panel settings-card">
           <header class="settings-card-head">

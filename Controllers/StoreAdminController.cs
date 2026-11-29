@@ -325,6 +325,7 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         }
         if(!ModelState.IsValid){await SettingsData();return View(await SettingsPageModel(model,section));}
         var settings=await db.StoreSettings.OrderBy(s => s.Id).FirstAsync();
+        var details=$"Updated {section} settings";
         switch(section)
         {
             case "contact":
@@ -337,11 +338,14 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
                 settings.DeliveryPolicyEn=model.DeliveryPolicyEn;settings.DeliveryPolicyAr=model.DeliveryPolicyAr;break;
             case "returns":
                 settings.ReturnDays=model.ReturnDays;settings.CheckoutSessionLifetimeMinutes=model.CheckoutSessionLifetimeMinutes;settings.ReturnsPolicyEn=model.ReturnsPolicyEn;settings.ReturnsPolicyAr=model.ReturnsPolicyAr;break;
+            case "content-pricing":
+                details=$"Content manager markup {settings.ContentManagerMarkupPercent:0.##}% -> {model.ContentManagerMarkupPercent:0.##}%";
+                settings.ContentManagerMarkupPercent=model.ContentManagerMarkupPercent;break;
             default:
                 return BadRequest();
         }
         await db.SaveChangesAsync();
-        await audit.LogAsync("STORE_SETTINGS","Store",$"Updated {section} settings");TempData["Success"]="Admin_Saved";return RedirectToAction(nameof(Settings),new{anchor=section});
+        await audit.LogAsync("STORE_SETTINGS","Store",details);TempData["Success"]="Admin_Saved";return RedirectToAction(nameof(Settings),new{anchor=section});
     }
     // On a validation error the view still needs every section's values: refill from
     // the database and overlay only the posted section so the admin keeps their input.
@@ -355,6 +359,7 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
             case "free-delivery": settings.FreeDeliveryOfferEnabled=posted.FreeDeliveryOfferEnabled;settings.FreeDeliveryOfferThreshold=posted.FreeDeliveryOfferThreshold;settings.FreeDeliveryOfferLabelEn=posted.FreeDeliveryOfferLabelEn;settings.FreeDeliveryOfferLabelAr=posted.FreeDeliveryOfferLabelAr;break;
             case "delivery": settings.DeliveryPolicyEn=posted.DeliveryPolicyEn;settings.DeliveryPolicyAr=posted.DeliveryPolicyAr;break;
             case "returns": settings.ReturnDays=posted.ReturnDays;settings.CheckoutSessionLifetimeMinutes=posted.CheckoutSessionLifetimeMinutes;settings.ReturnsPolicyEn=posted.ReturnsPolicyEn;settings.ReturnsPolicyAr=posted.ReturnsPolicyAr;break;
+            case "content-pricing": settings.ContentManagerMarkupPercent=posted.ContentManagerMarkupPercent;break;
         }
         settings.ReturnsPolicyEn = ReturnPolicyWindow.Apply(settings.ReturnsPolicyEn, settings.ReturnDays, arabic: false);
         settings.ReturnsPolicyAr = ReturnPolicyWindow.Apply(settings.ReturnsPolicyAr, settings.ReturnDays, arabic: true);

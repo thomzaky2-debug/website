@@ -64,6 +64,16 @@ public static class DevelopmentSqlite
                 await db.Database.ExecuteSqlRawAsync("ALTER TABLE StoreSettings ADD COLUMN FreeDeliveryOfferLabelEn TEXT NULL;");
             if (!settingsColumns.Contains("FreeDeliveryOfferLabelAr"))
                 await db.Database.ExecuteSqlRawAsync("ALTER TABLE StoreSettings ADD COLUMN FreeDeliveryOfferLabelAr TEXT NULL;");
+            if (!settingsColumns.Contains("ContentManagerMarkupPercent"))
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE StoreSettings ADD COLUMN ContentManagerMarkupPercent REAL NOT NULL DEFAULT 40;");
+            var productColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            await using (var cmd = conn.CreateCommand()) {
+                cmd.CommandText = "PRAGMA table_info('Products');";
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync()) productColumns.Add(reader.GetString(1));
+            }
+            if (!productColumns.Contains("PriceIsContentManagerBase"))
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE Products ADD COLUMN PriceIsContentManagerBase INTEGER NOT NULL DEFAULT 0;");
             var orderColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             await using (var cmd = conn.CreateCommand())
             {

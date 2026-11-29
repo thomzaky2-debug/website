@@ -1029,6 +1029,9 @@ namespace NileShop.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<bool>("PriceIsContentManagerBase")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Sizes")
                         .HasMaxLength(500)
                         .IsUnicode(true)
@@ -1292,6 +1295,9 @@ namespace NileShop.Migrations
                         .HasMaxLength(30)
                         .IsUnicode(true)
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal>("ContentManagerMarkupPercent")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("DeliveryPolicyAr")
                         .HasMaxLength(6000)

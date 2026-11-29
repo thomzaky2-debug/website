@@ -109,4 +109,12 @@
   <data name="Staff_Activity_None" xml:space="preserve"><value>مفيش نشاط مسجل لسه.</value></data>
   <data name="Staff_Activity_Total" xml:space="preserve"><value>إجمالي الحركات: {0}</value></data>
   <data name="Staff_Add_Existing_Title" xml:space="preserve"><value>إضافة حساب موجود</value></data>
+  <data name="Settings_ContentPricing" xml:space="preserve"><value>تسعير مدير المحتوى</value></data>
+  <data name="Settings_ContentPricing_Hint" xml:space="preserve"><value>نسبة بتتحط فوق أي سعر بيدخله مدير المحتوى. تغييرها بيعدّل أسعار منتجاته فوراً.</value></data>
+  <data name="Cm_MarkupPercent_Label" xml:space="preserve"><value>نسبة الزيادة</value></data>
+  <data name="Cm_MarkupPercent_Help" xml:space="preserve"><value>مثال: مع نسبة 40%، السعر الأساسي 250 يظهر للعميل 350.</value></data>
+  <data name="Cm_Price_Markup_Hint" xml:space="preserve"><value>السعر اللي بتكتبه سعر أساسي: العميل يشوفه بعد إضافة نسبة المتجر (حالياً {0}%).</value></data>
+  <data name="Cm_Current_Selling" xml:space="preserve"><value>السعر الحالي للعميل: {0} جنيه</value></data>
+  <data name="Cm_Admin_Takeover_Note" xml:space="preserve"><value>السعر الأساسي من مدير المحتوى: {0} جنيه (نسبة {1}%). الحقل معروض بسعر العميل؛ الحفظ يعتمد السعر الظاهر كسعر نهائي.</value></data>
+  <data name="Cm_BasePrice_Note" xml:space="preserve"><value>الأساسي {0} + {1}%</value></data>
 </root>

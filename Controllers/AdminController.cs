@@ -40,6 +40,7 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         page = Math.Min(page, Math.Max(1, (int)Math.Ceiling(count / 50d)));
         var products = await query.Include(p => p.Translations).Include(p => p.Category).ThenInclude(c => c.Translations)
             .OrderBy(p => p.CategoryId).ThenBy(p => p.Id).Skip((page - 1) * 50).Take(50).ToListAsync();
+        ViewData["CmMarkupPercent"] = await ContentManagerMarkupPercentAsync();
         return View(new AdminProductsViewModel(products, page, (int)Math.Ceiling(count / 50d),
             categories.Select(category => new AdminCategorySummary(category, counts.GetValueOrDefault(category.Id))).ToList(), categoryId));
     }
@@ -58,13 +59,25 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         var logs = await query.OrderByDescending(log => log.Id).Skip((page - 1) * 100).Take(100).ToListAsync();
         return View(new AdminAuditViewModel(logs, q, page, (int)Math.Ceiling(count / 100d)));
     }
-    [HttpGet] public async Task<IActionResult> CreateProduct() => View(new ProductFormViewModel { Categories = await catalog.CategoriesAsync(includeHidden: true) });
+    async Task<decimal> ContentManagerMarkupPercentAsync() => (await db.StoreSettings.AsNoTracking().OrderBy(s => s.Id).FirstOrDefaultAsync())?.ContentManagerMarkupPercent ?? 0m;
+    [HttpGet] public async Task<IActionResult> CreateProduct()
+    {
+        ViewData["CmMarkupPercent"] = await ContentManagerMarkupPercentAsync();
+        return View(new ProductFormViewModel { Categories = await catalog.CategoriesAsync(includeHidden: true) });
+    }
     [HttpGet] public async Task<IActionResult> EditProduct(int id)
     {
         var p = await db.Products.AsNoTracking().Include(p => p.Translations).SingleOrDefaultAsync(p => p.Id == id);
         if (p is null) return NotFound();
+        // A content manager sees and edits the base price they entered. An admin sees the customer-facing price; saving adopts it as the final price.
+        var markupPercent = await ContentManagerMarkupPercentAsync();
+        var adminView = User.IsAdmin() && p.PriceIsContentManagerBase;
+        var shownPrice = adminView ? OfferPricing.Selling(p.Price, true, markupPercent) : p.Price;
+        var shownOldPrice = adminView && p.OldPrice is decimal oldBase ? OfferPricing.Selling(oldBase, true, markupPercent) : p.OldPrice;
+        ViewData["CmMarkupPercent"] = markupPercent;
+        ViewData["CmBasePrice"] = p.PriceIsContentManagerBase ? p.Price : (decimal?)null;
         var en = p.Translations.FirstOrDefault(t => t.LanguageCode == "en"); var ar = p.Translations.FirstOrDefault(t => t.LanguageCode == "ar");
-        return View(new ProductFormViewModel { Sizes = p.Sizes, Colors = p.Colors, GalleryImages = p.GalleryImages, Id = id, OriginalStockQuantity = p.StockQuantity, Slug = p.Slug, Price = p.Price, OldPrice = p.OldPrice, StockQuantity = p.StockQuantity, ImageUrl = p.ImageUrl, CategoryId = p.CategoryId, IsActive = p.IsActive, IsFeatured = p.IsFeatured, NameEn = en?.Name ?? "", NameAr = ar?.Name ?? "", ShortDescriptionEn = en?.ShortDescription, ShortDescriptionAr = ar?.ShortDescription, FullDescriptionEn = en?.FullDescription ?? "", FullDescriptionAr = ar?.FullDescription ?? "", Categories = await catalog.CategoriesAsync(includeHidden: true) });
+        return View(new ProductFormViewModel { Sizes = p.Sizes, Colors = p.Colors, GalleryImages = p.GalleryImages, Id = id, OriginalStockQuantity = p.StockQuantity, Slug = p.Slug, Price = shownPrice, OldPrice = shownOldPrice, StockQuantity = p.StockQuantity, ImageUrl = p.ImageUrl, CategoryId = p.CategoryId, IsActive = p.IsActive, IsFeatured = p.IsFeatured, NameEn = en?.Name ?? "", NameAr = ar?.Name ?? "", ShortDescriptionEn = en?.ShortDescription, ShortDescriptionAr = ar?.ShortDescription, FullDescriptionEn = en?.FullDescription ?? "", FullDescriptionAr = ar?.FullDescription ?? "", Categories = await catalog.CategoriesAsync(includeHidden: true) });
     }
     [HttpPost, ValidateAntiForgeryToken] public Task<IActionResult> CreateProduct(ProductFormViewModel model) => SaveProduct(model, false);
     [HttpPost, ValidateAntiForgeryToken] public Task<IActionResult> EditProduct(ProductFormViewModel model) => SaveProduct(model, true);
@@ -99,8 +112,14 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         var p = edit ? await db.Products.Include(p => p.Translations).SingleOrDefaultAsync(p => p.Id == m.Id) : new Product();
         if (p is null) return NotFound();
         var oldStock = p.StockQuantity;
+        var oldPrice = p.Price; var oldBaseFlag = p.PriceIsContentManagerBase;
         p.Sizes = m.Sizes; p.Colors = m.Colors; p.GalleryImages = m.GalleryImages;
         p.Slug = m.Slug; p.Price = m.Price; p.OldPrice = m.OldPrice; p.ImageUrl = m.ImageUrl; p.CategoryId = m.CategoryId; p.IsActive = m.IsActive; p.IsFeatured = m.IsFeatured;
+        // Who sets the price owns its meaning: a content manager's price is a base the store markup rides on; an admin's price is final.
+        // A content manager who leaves an admin-set price unchanged does not pull it under the markup.
+        if (!edit) p.PriceIsContentManagerBase = !User.IsAdmin();
+        else if (User.IsAdmin()) p.PriceIsContentManagerBase = false;
+        else if (m.Price != oldPrice) p.PriceIsContentManagerBase = true;
         // Compare-and-swap inventory to avoid overwriting a checkout that races with an admin edit.
         if (edit) {
             var changed = await db.Products.Where(x => x.Id == p.Id && x.StockQuantity == m.OriginalStockQuantity).ExecuteUpdateAsync(s => s.SetProperty(x => x.StockQuantity, m.StockQuantity));
@@ -117,7 +136,10 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         }
         if (!edit) db.Products.Add(p);
         await db.SaveChangesAsync();
-        await audit.LogAsync(edit ? "UPDATE" : "CREATE", "Product", $"Product {p.Id}: {p.Slug}; stock {oldStock} -> {m.StockQuantity}");
+        var priceNote = p.Price != oldPrice || p.PriceIsContentManagerBase != oldBaseFlag
+            ? $"; price {oldPrice:0.##} -> {p.Price:0.##}" + (p.PriceIsContentManagerBase ? " (base before markup)" : " (final)")
+            : "";
+        await audit.LogAsync(edit ? "UPDATE" : "CREATE", "Product", $"Product {p.Id}: {p.Slug}; stock {oldStock} -> {m.StockQuantity}{priceNote}");
         await tx.CommitAsync(); TempData["Success"] = "Admin_Saved";
         if (Request.Headers["X-NileShop-Async"] == "true") return RedirectToAction(nameof(EditProduct), new { id = p.Id });
         return RedirectToAction(nameof(Products));

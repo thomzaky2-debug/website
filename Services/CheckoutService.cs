@@ -36,6 +36,8 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
             if (openCount >= maxPerAccount) throw new CheckoutException("Checkout_TooManyUnpaid");
         }
         var liveOffers = await new OfferService(db).LiveAsync();
+        var storeSettings = await db.StoreSettings.AsNoTracking().OrderBy(s => s.Id).FirstOrDefaultAsync();
+        var markupPercent = storeSettings?.ContentManagerMarkupPercent ?? 0m;
         var clientIp = http?.HttpContext?.Connection.RemoteIpAddress?.ToString();
         var maxPerIp = config?.GetValue("Checkout:MaxOpenUnpaidOrdersPerIp", 5) ?? 5;
         if (maxPerIp > 0 && !string.IsNullOrWhiteSpace(clientIp)) {
@@ -63,10 +65,10 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
             var changed = await db.Products.Where(x => x.Id == id && x.IsActive && !x.Category.IsHidden && x.StockQuantity >= quantity && x.Price == p.Price)
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.StockQuantity, x => x.StockQuantity - quantity));
             if (changed != 1) throw new CheckoutException("Error_StockChanged");
-            order.Items.Add(new OrderItem { SelectedSize = selection.Size, SelectedColor = selection.Color, ProductName = CatalogService.Name(p), ProductId = id, Quantity = quantity, UnitPrice = OfferPricing.Best(p.Id, p.CategoryId, p.Price, liveOffers)?.Price ?? p.Price });
+            var selling = OfferPricing.Selling(p.Price, p.PriceIsContentManagerBase, markupPercent);
+            order.Items.Add(new OrderItem { SelectedSize = selection.Size, SelectedColor = selection.Color, ProductName = CatalogService.Name(p), ProductId = id, Quantity = quantity, UnitPrice = OfferPricing.Best(p.Id, p.CategoryId, selling, liveOffers)?.Price ?? selling });
         }
         var itemsTotal = order.Items.Sum(x => x.Quantity * x.UnitPrice);
-        var storeSettings = await db.StoreSettings.AsNoTracking().OrderBy(s => s.Id).FirstOrDefaultAsync();
         var freeDelivery = OfferPricing.FreeDelivery(storeSettings?.FreeDeliveryOfferEnabled == true, storeSettings?.FreeDeliveryOfferThreshold ?? 0m, liveOffers);
         var qualifiesForFreeDelivery = freeDelivery.Enabled && itemsTotal >= freeDelivery.Threshold;
         order.ShippingFee = qualifiesForFreeDelivery ? 0m : (shipping?.Fee ?? 0);
