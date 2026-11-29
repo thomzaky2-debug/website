@@ -91,4 +91,22 @@
   <data name="Moderator" xml:space="preserve"><value>Content manager</value></data>
   <data name="Content_Managers" xml:space="preserve"><value>Content managers</value></data>\n  <data name="Staff_AlreadyManager" xml:space="preserve"><value>This account is already a content manager.</value></data>\n  <data name="Access_Denied_Title" xml:space="preserve"><value>You cannot open this page</value></data>
   <data name="Access_Denied_ContentManager" xml:space="preserve"><value>Content managers only manage the product catalog. Orders, customers, payments and settings belong to the administrator.</value></data>
+  <data name="Staff_Create_Title" xml:space="preserve"><value>Create an account</value></data>
+  <data name="Staff_Create_Intro" xml:space="preserve"><value>The account is created with this password and the content manager role in one step. Share the password with the person. Staff sign-in also asks for a one-time code sent to the account email.</value></data>
+  <data name="Staff_Password_Label" xml:space="preserve"><value>Initial password</value></data>
+  <data name="Staff_Password_Confirm" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="Staff_Password_Hint" xml:space="preserve"><value>At least 12 characters, including a symbol.</value></data>
+  <data name="Staff_Create" xml:space="preserve"><value>Create content manager</value></data>
+  <data name="Staff_Created" xml:space="preserve"><value>Account created with content manager access.</value></data>
+  <data name="Staff_Email_Invalid" xml:space="preserve"><value>Enter a valid email address.</value></data>
+  <data name="Staff_Email_Taken" xml:space="preserve"><value>This email already has an account. Add it from the section below instead.</value></data>
+  <data name="Staff_Password_Required" xml:space="preserve"><value>Enter an initial password.</value></data>
+  <data name="Staff_Password_Mismatch" xml:space="preserve"><value>The two passwords do not match.</value></data>
+  <data name="Staff_Password_Weak" xml:space="preserve"><value>The password does not meet the rules: at least 12 characters, including a symbol.</value></data>
+  <data name="Staff_Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Staff_Activity_Title" xml:space="preserve"><value>Activity</value></data>
+  <data name="Staff_Activity_Intro" xml:space="preserve"><value>Every recorded action by this account, newest first.</value></data>
+  <data name="Staff_Activity_None" xml:space="preserve"><value>No recorded activity yet.</value></data>
+  <data name="Staff_Activity_Total" xml:space="preserve"><value>{0} recorded actions.</value></data>
+  <data name="Staff_Add_Existing_Title" xml:space="preserve"><value>Add an existing account</value></data>
 </root>

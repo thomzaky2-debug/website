@@ -442,6 +442,35 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         return View(new ContentManagersViewModel(managers.OrderBy(user => user.Email, StringComparer.OrdinalIgnoreCase)
             .Select(user => new ContentManagerRow(user.Id, user.Email ?? "", user.EmailConfirmed)).ToList()));
     }
+    // The administrator creates the staff account itself: email, initial password, role, one step.
+    [HttpPost,ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateContentManager(string email,string password,string confirmPassword)
+    {
+        email=(email??"").Trim();
+        if(email.Length is 0 or > 254 || !email.Contains('@') || email.StartsWith('@') || email.EndsWith('@')){TempData["Error"]="Staff_Email_Invalid";return RedirectToAction(nameof(ContentManagers));}
+        if(string.IsNullOrWhiteSpace(password)){TempData["Error"]="Staff_Password_Required";return RedirectToAction(nameof(ContentManagers));}
+        if(!string.Equals(password,confirmPassword,System.StringComparison.Ordinal)){TempData["Error"]="Staff_Password_Mismatch";return RedirectToAction(nameof(ContentManagers));}
+        if(await users.FindByEmailAsync(email) is not null){TempData["Error"]="Staff_Email_Taken";return RedirectToAction(nameof(ContentManagers));}
+        var user=new Microsoft.AspNetCore.Identity.IdentityUser{UserName=email,Email=email};
+        if(!(await users.CreateAsync(user,password)).Succeeded){TempData["Error"]="Staff_Password_Weak";return RedirectToAction(nameof(ContentManagers));}
+        if(!(await users.AddToRoleAsync(user,StaffRoles.ContentManager)).Succeeded){await users.DeleteAsync(user);TempData["Error"]="Staff_Change_Failed";return RedirectToAction(nameof(ContentManagers));}
+        await audit.LogAsync("CONTENT_MANAGER_CREATED","User",$"{email} created with {StaffRoles.ContentManager}");
+        TempData["Success"]="Staff_Created";return RedirectToAction(nameof(ContentManagers));
+    }
+    // Per-person trail: every audit row this account produced (product changes, sign-ins).
+    [HttpGet]
+    public async Task<IActionResult> ContentManagerActivity(string id,int page=1)
+    {
+        var user=string.IsNullOrWhiteSpace(id)?null:await users.FindByIdAsync(id);
+        if(user is null)return NotFound();
+        if(!await users.IsInRoleAsync(user,StaffRoles.ContentManager)&&!await users.IsInRoleAsync(user,StaffRoles.Admin))return NotFound();
+        page=Math.Clamp(page,1,100000);
+        var email=user.Email??"";
+        var query=db.AuditLogs.AsNoTracking().Where(log=>log.UserEmail==email);
+        var count=await query.CountAsync();
+        var logs=await query.OrderByDescending(log=>log.Id).Skip((page-1)*50).Take(50).ToListAsync();
+        return View(new ContentManagerActivityViewModel(user.Id,email,user.EmailConfirmed,logs,page,Math.Max(1,(int)Math.Ceiling(count/50d)),count));
+    }
     [HttpPost,ValidateAntiForgeryToken]
     public async Task<IActionResult> AddContentManager(string email)
     {

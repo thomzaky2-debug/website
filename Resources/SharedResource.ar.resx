@@ -91,4 +91,22 @@
   <data name="Moderator" xml:space="preserve"><value>مدير محتوى</value></data>
   <data name="Content_Managers" xml:space="preserve"><value>مديرو المحتوى</value></data>\n  <data name="Staff_AlreadyManager" xml:space="preserve"><value>الحساب ده مدير محتوى بالفعل.</value></data>\n  <data name="Access_Denied_Title" xml:space="preserve"><value>مالكش صلاحية على الصفحة دي</value></data>
   <data name="Access_Denied_ContentManager" xml:space="preserve"><value>مدير المحتوى بيدير المنتجات بس. الطلبات والعملاء والمدفوعات والإعدادات للأدمن.</value></data>
+  <data name="Staff_Create_Title" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="Staff_Create_Intro" xml:space="preserve"><value>الحساب بيتعمل بالباسورد ده ومعاه صلاحية مدير المحتوى في خطوة واحدة. ابعت الباسورد للشخص. ودخول الفريق بيطلب كود لمرة واحدة على بريد الحساب.</value></data>
+  <data name="Staff_Password_Label" xml:space="preserve"><value>باسورد مبدئي</value></data>
+  <data name="Staff_Password_Confirm" xml:space="preserve"><value>تأكيد الباسورد</value></data>
+  <data name="Staff_Password_Hint" xml:space="preserve"><value>الباسورد لازم 12 حرف على الأقل وفيه رمز.</value></data>
+  <data name="Staff_Create" xml:space="preserve"><value>إنشاء مدير محتوى</value></data>
+  <data name="Staff_Created" xml:space="preserve"><value>تم إنشاء الحساب بصلاحية مدير المحتوى.</value></data>
+  <data name="Staff_Email_Invalid" xml:space="preserve"><value>اكتب بريد صحيح.</value></data>
+  <data name="Staff_Email_Taken" xml:space="preserve"><value>البريد ده عنده حساب بالفعل. ضيفه من القسم اللي تحت.</value></data>
+  <data name="Staff_Password_Required" xml:space="preserve"><value>اكتب باسورد مبدئي.</value></data>
+  <data name="Staff_Password_Mismatch" xml:space="preserve"><value>الباسوردين مش متطابقين.</value></data>
+  <data name="Staff_Password_Weak" xml:space="preserve"><value>الباسورد مش مطابق للشروط: لازم 12 حرف على الأقل وفيه رمز.</value></data>
+  <data name="Staff_Activity" xml:space="preserve"><value>النشاط</value></data>
+  <data name="Staff_Activity_Title" xml:space="preserve"><value>سجل النشاط</value></data>
+  <data name="Staff_Activity_Intro" xml:space="preserve"><value>كل حركة مسجلة للحساب ده، الأحدث الأول.</value></data>
+  <data name="Staff_Activity_None" xml:space="preserve"><value>مفيش نشاط مسجل لسه.</value></data>
+  <data name="Staff_Activity_Total" xml:space="preserve"><value>إجمالي الحركات: {0}</value></data>
+  <data name="Staff_Add_Existing_Title" xml:space="preserve"><value>إضافة حساب موجود</value></data>
 </root>
