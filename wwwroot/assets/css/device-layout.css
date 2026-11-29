@@ -213,3 +213,10 @@ main :where(form, aside, article, fieldset, .field, .editor-main-column, .editor
 .ptr-indicator.ptr-loading svg { animation: ptr-spin .8s linear infinite; }
 @keyframes ptr-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ptr-indicator.ptr-loading svg { animation: none; } }
+
+/* Two-tap confirm (replaces native confirm()) */
+button.is-armed { background: #b3261e !important; border-color: #b3261e !important; color: #fff !important; }
+.confirm-hint { flex-basis: 100%; margin: 6px 0 0; font-size: .8rem; line-height: 1.4; color: #b3261e; max-width: 28em; }
+.dark-mode .confirm-hint { color: #ff8a80; }
+form[data-armed="1"] { display: flex; flex-wrap: wrap; flex: 1 1 100%; align-items: center; gap: 6px; }
+form[data-armed="1"] .confirm-hint { order: 2; width: 100%; flex-basis: 100%; }
