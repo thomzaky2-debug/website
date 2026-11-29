@@ -15,6 +15,7 @@
     (Controller:"StoreAdmin",Action:"Reviews",Title:"Review_Moderation",Help:"Admin_Reviews_Help"),
     (Controller:"StoreAdmin",Action:"Reports",Title:"Sales_Reports",Help:"Shortcut_Reports"),
     (Controller:"StoreAdmin",Action:"Settings",Title:"Store_Settings",Help:"Shortcut_Settings"),
+    (Controller:"StoreAdmin",Action:"ContentManagers",Title:"Content_Managers",Help:"Content_Managers_Help"),
     (Controller:"Admin",Action:"AuditLogs",Title:"Logs",Help:"Admin_Logs_Help")}){
     <a class="panel admin-section-card" asp-controller="@destination.Controller" asp-action="@destination.Action"><strong>@Localizer[destination.Title]</strong><p class="muted">@Localizer[destination.Help]</p><span aria-hidden="true">→</span></a>
 }
