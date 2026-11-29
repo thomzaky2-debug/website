@@ -11,7 +11,7 @@ public static class AuthCookieEvents
 
     public static Task OnSigningInAsync(CookieSigningInContext context, TimeProvider? clock = null)
     {
-        if (context.Principal?.IsInRole("Admin") == true)
+        if (context.Principal.IsStaff())
         {
             var now = (clock ?? context.HttpContext.RequestServices.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow();
             if (!context.Properties.Items.TryGetValue(AdminAbsoluteExpiryKey, out var rawAbs) ||
@@ -29,7 +29,7 @@ public static class AuthCookieEvents
 
     public static Task OnCheckSlidingExpirationAsync(CookieSlidingExpirationContext context)
     {
-        if (context.Principal?.IsInRole("Admin") == true)
+        if (context.Principal.IsStaff())
             context.ShouldRenew = false;
         return Task.CompletedTask;
     }
@@ -39,7 +39,7 @@ public static class AuthCookieEvents
         await SecurityStampValidator.ValidatePrincipalAsync(context);
         if (context.Principal is null) return;
 
-        if (context.Principal.IsInRole("Admin"))
+        if (context.Principal.IsStaff())
         {
             var now = (clock ?? context.HttpContext.RequestServices.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow();
             if (!context.Properties.Items.TryGetValue(AdminAbsoluteExpiryKey, out var rawAbs) ||

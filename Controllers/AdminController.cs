@@ -7,13 +7,16 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 namespace NileShop.Controllers;
-[Authorize(Roles = "Admin")]
+// Catalog moderators reach this controller too; every action they must not run carries its own [Authorize(Roles = StaffRoles.Admin)].
+[Authorize(Roles = StaffRoles.Any)]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class AdminController(ApplicationDbContext db, AuditService audit, CatalogService catalog, ProductImageService images, IStringLocalizer<SharedResource> localizer) : Controller
 {
-    public IActionResult Index() => RedirectToAction(nameof(Dashboard));
+    public IActionResult Index() => RedirectToAction(User.IsAdmin() ? nameof(Dashboard) : nameof(Products));
     public async Task<IActionResult> Dashboard()
     {
+        // Store figures stay administrator-only; moderators land on their product list instead.
+        if (!User.IsAdmin()) return RedirectToAction(nameof(Products));
         // Decimal aggregation is performed by SQL Server; bounded decimal conversion supports local SQLite QA.
         var revenue = db.Database.IsSqlite()
             ? (decimal)await db.Orders.Where(o => (o.PaymentStatus == "Paid" || o.PaymentStatus == "Overpaid") && o.Status != OrderStatuses.Cancelled).SumAsync(o => (double)o.TotalAmount)
@@ -37,13 +40,14 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         page = Math.Min(page, Math.Max(1, (int)Math.Ceiling(count / 50d)));
         var products = await query.Include(p => p.Translations).Include(p => p.Category).ThenInclude(c => c.Translations)
             .OrderBy(p => p.CategoryId).ThenBy(p => p.Id).Skip((page - 1) * 50).Take(50).ToListAsync();
+        ViewData["CmMarkupPercent"] = await ContentManagerMarkupPercentAsync();
         return View(new AdminProductsViewModel(products, page, (int)Math.Ceiling(count / 50d),
             categories.Select(category => new AdminCategorySummary(category, counts.GetValueOrDefault(category.Id))).ToList(), categoryId));
     }
-    [HttpGet]
+    [HttpGet, Authorize(Roles = StaffRoles.Admin)]
     public async Task<IActionResult> Categories() => View(new AdminCategoriesViewModel(
         await db.Categories.AsNoTracking().Include(c => c.Translations).OrderBy(c => c.Id).ToListAsync()));
-    [HttpGet]
+    [HttpGet, Authorize(Roles = StaffRoles.Admin)]
     public async Task<IActionResult> AuditLogs(string? q, int page = 1)
     {
         q = q?.Trim(); if (q?.Length > 100) q = q[..100];
@@ -55,13 +59,25 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         var logs = await query.OrderByDescending(log => log.Id).Skip((page - 1) * 100).Take(100).ToListAsync();
         return View(new AdminAuditViewModel(logs, q, page, (int)Math.Ceiling(count / 100d)));
     }
-    [HttpGet] public async Task<IActionResult> CreateProduct() => View(new ProductFormViewModel { Categories = await catalog.CategoriesAsync(includeHidden: true) });
+    async Task<decimal> ContentManagerMarkupPercentAsync() => (await db.StoreSettings.AsNoTracking().OrderBy(s => s.Id).FirstOrDefaultAsync())?.ContentManagerMarkupPercent ?? 0m;
+    [HttpGet] public async Task<IActionResult> CreateProduct()
+    {
+        ViewData["CmMarkupPercent"] = await ContentManagerMarkupPercentAsync();
+        return View(new ProductFormViewModel { Categories = await catalog.CategoriesAsync(includeHidden: true) });
+    }
     [HttpGet] public async Task<IActionResult> EditProduct(int id)
     {
         var p = await db.Products.AsNoTracking().Include(p => p.Translations).SingleOrDefaultAsync(p => p.Id == id);
         if (p is null) return NotFound();
+        // A content manager sees and edits the base price they entered. An admin sees the customer-facing price; saving adopts it as the final price.
+        var markupPercent = await ContentManagerMarkupPercentAsync();
+        var adminView = User.IsAdmin() && p.PriceIsContentManagerBase;
+        var shownPrice = adminView ? OfferPricing.Selling(p.Price, true, markupPercent) : p.Price;
+        var shownOldPrice = adminView && p.OldPrice is decimal oldBase ? OfferPricing.Selling(oldBase, true, markupPercent) : p.OldPrice;
+        ViewData["CmMarkupPercent"] = markupPercent;
+        ViewData["CmBasePrice"] = p.PriceIsContentManagerBase ? p.Price : (decimal?)null;
         var en = p.Translations.FirstOrDefault(t => t.LanguageCode == "en"); var ar = p.Translations.FirstOrDefault(t => t.LanguageCode == "ar");
-        return View(new ProductFormViewModel { Sizes = p.Sizes, Colors = p.Colors, GalleryImages = p.GalleryImages, Id = id, OriginalStockQuantity = p.StockQuantity, Slug = p.Slug, Price = p.Price, OldPrice = p.OldPrice, StockQuantity = p.StockQuantity, ImageUrl = p.ImageUrl, CategoryId = p.CategoryId, IsActive = p.IsActive, IsFeatured = p.IsFeatured, NameEn = en?.Name ?? "", NameAr = ar?.Name ?? "", ShortDescriptionEn = en?.ShortDescription, ShortDescriptionAr = ar?.ShortDescription, FullDescriptionEn = en?.FullDescription ?? "", FullDescriptionAr = ar?.FullDescription ?? "", Categories = await catalog.CategoriesAsync(includeHidden: true) });
+        return View(new ProductFormViewModel { Sizes = p.Sizes, Colors = p.Colors, GalleryImages = p.GalleryImages, Id = id, OriginalStockQuantity = p.StockQuantity, Slug = p.Slug, Price = shownPrice, OldPrice = shownOldPrice, StockQuantity = p.StockQuantity, ImageUrl = p.ImageUrl, CategoryId = p.CategoryId, IsActive = p.IsActive, IsFeatured = p.IsFeatured, NameEn = en?.Name ?? "", NameAr = ar?.Name ?? "", ShortDescriptionEn = en?.ShortDescription, ShortDescriptionAr = ar?.ShortDescription, FullDescriptionEn = en?.FullDescription ?? "", FullDescriptionAr = ar?.FullDescription ?? "", Categories = await catalog.CategoriesAsync(includeHidden: true) });
     }
     [HttpPost, ValidateAntiForgeryToken] public Task<IActionResult> CreateProduct(ProductFormViewModel model) => SaveProduct(model, false);
     [HttpPost, ValidateAntiForgeryToken] public Task<IActionResult> EditProduct(ProductFormViewModel model) => SaveProduct(model, true);
@@ -96,8 +112,14 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         var p = edit ? await db.Products.Include(p => p.Translations).SingleOrDefaultAsync(p => p.Id == m.Id) : new Product();
         if (p is null) return NotFound();
         var oldStock = p.StockQuantity;
+        var oldPrice = p.Price; var oldBaseFlag = p.PriceIsContentManagerBase;
         p.Sizes = m.Sizes; p.Colors = m.Colors; p.GalleryImages = m.GalleryImages;
         p.Slug = m.Slug; p.Price = m.Price; p.OldPrice = m.OldPrice; p.ImageUrl = m.ImageUrl; p.CategoryId = m.CategoryId; p.IsActive = m.IsActive; p.IsFeatured = m.IsFeatured;
+        // Who sets the price owns its meaning: a content manager's price is a base the store markup rides on; an admin's price is final.
+        // A content manager who leaves an admin-set price unchanged does not pull it under the markup.
+        if (!edit) p.PriceIsContentManagerBase = !User.IsAdmin();
+        else if (User.IsAdmin()) p.PriceIsContentManagerBase = false;
+        else if (m.Price != oldPrice) p.PriceIsContentManagerBase = true;
         // Compare-and-swap inventory to avoid overwriting a checkout that races with an admin edit.
         if (edit) {
             var changed = await db.Products.Where(x => x.Id == p.Id && x.StockQuantity == m.OriginalStockQuantity).ExecuteUpdateAsync(s => s.SetProperty(x => x.StockQuantity, m.StockQuantity));
@@ -114,7 +136,10 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         }
         if (!edit) db.Products.Add(p);
         await db.SaveChangesAsync();
-        await audit.LogAsync(edit ? "UPDATE" : "CREATE", "Product", $"Product {p.Id}: {p.Slug}; stock {oldStock} -> {m.StockQuantity}");
+        var priceNote = p.Price != oldPrice || p.PriceIsContentManagerBase != oldBaseFlag
+            ? $"; price {oldPrice:0.##} -> {p.Price:0.##}" + (p.PriceIsContentManagerBase ? " (base before markup)" : " (final)")
+            : "";
+        await audit.LogAsync(edit ? "UPDATE" : "CREATE", "Product", $"Product {p.Id}: {p.Slug}; stock {oldStock} -> {m.StockQuantity}{priceNote}");
         await tx.CommitAsync(); TempData["Success"] = "Admin_Saved";
         if (Request.Headers["X-NileShop-Async"] == "true") return RedirectToAction(nameof(EditProduct), new { id = p.Id });
         return RedirectToAction(nameof(Products));
@@ -151,15 +176,15 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         } catch (DbUpdateException) { await tx.RollbackAsync(); TempData["Error"] = "Error_InUse"; }
         return RedirectToAction(nameof(Products), new { page = Math.Clamp(page, 1, 100000), categoryId });
     }
-    [HttpGet] public IActionResult CreateCategory() => View(new CategoryFormViewModel());
-    [HttpGet] public async Task<IActionResult> EditCategory(int id)
+    [HttpGet, Authorize(Roles = StaffRoles.Admin)] public IActionResult CreateCategory() => View(new CategoryFormViewModel());
+    [HttpGet, Authorize(Roles = StaffRoles.Admin)] public async Task<IActionResult> EditCategory(int id)
     {
         var c = await db.Categories.AsNoTracking().Include(c => c.Translations).SingleOrDefaultAsync(c => c.Id == id);
         if (c is null) return NotFound();
         return View(new CategoryFormViewModel { Id = id, Slug = c.Slug, NameEn = c.Translations.FirstOrDefault(t => t.LanguageCode == "en")?.Name ?? "", NameAr = c.Translations.FirstOrDefault(t => t.LanguageCode == "ar")?.Name ?? "" });
     }
-    [HttpPost, ValidateAntiForgeryToken] public Task<IActionResult> CreateCategory(CategoryFormViewModel model) => SaveCategory(model, false);
-    [HttpPost, ValidateAntiForgeryToken] public Task<IActionResult> EditCategory(CategoryFormViewModel model) => SaveCategory(model, true);
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = StaffRoles.Admin)] public Task<IActionResult> CreateCategory(CategoryFormViewModel model) => SaveCategory(model, false);
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = StaffRoles.Admin)] public Task<IActionResult> EditCategory(CategoryFormViewModel model) => SaveCategory(model, true);
     async Task<IActionResult> SaveCategory(CategoryFormViewModel m, bool edit)
     {
         if (await db.Categories.AnyAsync(c => c.Slug == m.Slug && (!edit || c.Id != m.Id))) ModelState.AddModelError(nameof(m.Slug), localizer["Validation_UniqueSlug"]);
@@ -178,7 +203,7 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         if (Request.Headers["X-NileShop-Async"] == "true") return RedirectToAction(nameof(EditCategory), new { id = c.Id });
         return RedirectToAction(nameof(Categories));
     }
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = StaffRoles.Admin)]
     public async Task<IActionResult> SetCategoryVisibility(int id, bool hidden)
     {
         await using var tx = await db.Database.BeginTransactionAsync();
@@ -193,7 +218,7 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         TempData["Success"] = "Admin_Saved";
         return RedirectToAction(nameof(Categories));
     }
-    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> DeleteCategory(int id)
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = StaffRoles.Admin)] public async Task<IActionResult> DeleteCategory(int id)
     {
         var c = await db.Categories.FindAsync(id); if (c is null) return NotFound();
         if (await db.Products.AnyAsync(p => p.CategoryId == id)) { TempData["Error"] = "Error_InUse"; return RedirectToAction(nameof(Categories)); }
@@ -202,7 +227,7 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         catch (DbUpdateException) { await tx.RollbackAsync(); TempData["Error"] = "Error_InUse"; }
         return RedirectToAction(nameof(Categories));
     }
-    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> UpdateOrderStatus(int orderId, string status)
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = StaffRoles.Admin)] public async Task<IActionResult> UpdateOrderStatus(int orderId, string status)
     {
         if (!OrderStatuses.All.Contains(status)) return BadRequest();
         await using var tx = await db.Database.BeginTransactionAsync();
@@ -226,7 +251,7 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         await audit.LogAsync("ORDER_STATUS", "Order", $"{order.OrderNumber}: {order.Status} -> {status}"); await tx.CommitAsync();
         TempData["Success"] = "Admin_Saved"; return RedirectToAction("Index", "StoreAdmin");
     }
-    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> ClearOldLogs()
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = StaffRoles.Admin)] public async Task<IActionResult> ClearOldLogs()
     {
         await using var tx = await db.Database.BeginTransactionAsync();
         var cutoff = DateTime.UtcNow.AddDays(-30); var count = await db.AuditLogs.Where(l => l.Timestamp < cutoff).ExecuteDeleteAsync();

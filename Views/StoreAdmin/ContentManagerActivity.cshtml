@@ -1,0 +1,15 @@
+@model ContentManagerActivityViewModel
+@{ViewData["Title"]=Localizer["Staff_Activity_Title"];}
+<div class="section-head"><div><span class="eyebrow">Chic & Unique · @Localizer["Admin_Navigation"]</span><h1>@Localizer["Staff_Activity_Title"]</h1><p class="muted" dir="ltr">@Model.Email</p></div><a class="action-link" asp-action="ContentManagers">← @Localizer["Content_Managers"]</a></div>
+<p class="muted">@Localizer["Staff_Activity_Intro"] @Localizer["Staff_Activity_Total", Model.Total]</p>
+<div class="admin-products">
+    <table class="admin-products-table"><thead><tr><th scope="col">@Localizer["Date"]</th><th scope="col">@Localizer["Actions"]</th><th scope="col">@Localizer["Details"]</th></tr></thead><tbody>
+    @foreach(var log in Model.Logs){<tr>
+        <td data-label="@Localizer["Date"]">@CairoTime.Fmt(log.Timestamp, "dd/MM/yyyy h:mm tt")</td>
+        <td data-label="@Localizer["Actions"]"><strong>@log.Action</strong><small class="table-subline">@log.IpAddress</small></td>
+        <td data-label="@Localizer["Details"]" dir="auto">@log.Details</td>
+    </tr>}
+    </tbody></table>
+    @if(!Model.Logs.Any()){<div class="admin-empty">@Localizer["Staff_Activity_None"]</div>}
+</div>
+<div class="pagination">@if(Model.Page>1){<a asp-route-id="@Model.Id" asp-route-page="@(Model.Page-1)">@Localizer["Previous"]</a>}@if(Model.Page<Model.TotalPages){<a asp-route-id="@Model.Id" asp-route-page="@(Model.Page+1)">@Localizer["Next"]</a>}</div>

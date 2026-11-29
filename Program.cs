@@ -176,9 +176,13 @@ app.Use(async (context, next) => {
 });
 app.UseStaticFiles();
 app.Use(async (context, next) => {
-    // Live offers for this request. If the offers table is not migrated yet, the shop keeps working at regular prices.
-    try { OfferContext.Live = await context.RequestServices.GetRequiredService<OfferService>().LiveAsync(context.RequestAborted); }
-    catch (Exception) { OfferContext.Live = []; }
+    // Live offers and the content-manager markup for this request. If the tables are not migrated yet, the shop keeps working at regular prices.
+    try {
+        OfferContext.Live = await context.RequestServices.GetRequiredService<OfferService>().LiveAsync(context.RequestAborted);
+        var requestDb = context.RequestServices.GetRequiredService<ApplicationDbContext>();
+        OfferContext.MarkupPercent = (await requestDb.StoreSettings.AsNoTracking().OrderBy(s => s.Id).FirstOrDefaultAsync(context.RequestAborted))?.ContentManagerMarkupPercent ?? 0m;
+    }
+    catch (Exception) { OfferContext.Live = []; OfferContext.MarkupPercent = 0m; }
     await next();
 });
 app.UseRouting();

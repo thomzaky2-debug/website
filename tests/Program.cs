@@ -540,6 +540,28 @@ Check(!EmailOtp.ShouldDeferSignInForEmailGate(emailVerified, emailConfirmed: fal
     await db.SaveChangesAsync();
     var o2=await service.PlaceAsync(Customer("token-order-discount"),new Dictionary<int,int>{{offerProduct.Id,2}});
     Check(o2.DiscountAmount==10m && o2.TotalAmount==o2.Items.Sum(i=>i.Quantity*i.UnitPrice)-10m+o2.ShippingFee && o2.DiscountLabel=="Cart sale","checkout total = items - order discount + shipping, discount stored on order");
+    // ---- content manager markup: base price x (1 + percent), one shared function, before offers ----
+    Check(OfferPricing.Selling(250m,true,40m)==350m,"content manager markup: 250 base at 40 percent sells at 350");
+    Check(OfferPricing.Selling(250m,false,40m)==250m,"markup leaves admin-priced products untouched");
+    Check(OfferPricing.Selling(99.99m,true,0m)==99.99m,"zero percent markup is a no-op");
+    Check(OfferPricing.Selling(33.33m,true,33m)==44.33m,"markup rounds to piasters");
+    var cmSettings=await db.StoreSettings.OrderBy(s=>s.Id).FirstOrDefaultAsync();
+    if(cmSettings is null){cmSettings=new StoreSettings();db.StoreSettings.Add(cmSettings);}
+    cmSettings.ContentManagerMarkupPercent=40m;
+    var cmCat=new Category{Slug="cm-cat",Translations=[new(){LanguageCode="en",Name="CM cat"}]};
+    var cmProduct=new Product{Slug="cm-product",Category=cmCat,Price=100m,OldPrice=120m,StockQuantity=10,PriceIsContentManagerBase=true,Translations=[new(){LanguageCode="en",Name="CM product",FullDescription="x"}]};
+    db.Products.Add(cmProduct); await db.SaveChangesAsync();
+    OfferContext.MarkupPercent=40m;
+    var cmLoaded=await db.Products.Include(x=>x.Category).ThenInclude(x=>x.Translations).Include(x=>x.Translations).SingleAsync(x=>x.Id==cmProduct.Id);
+    var cmCard=CatalogService.Card(cmLoaded);
+    Check(cmCard.Price==140m && cmCard.OldPrice==168m,"product card marks up content manager base and compare prices");
+    db.Offers.Add(new Offer{TitleEn="CM sale",TitleAr="x",Kind=OfferKinds.Percent,Value=50m,Scope=OfferScopes.Products,ProductIds=cmProduct.Id.ToString(),IsActive=true});
+    await db.SaveChangesAsync();
+    OfferContext.Live=await new OfferService(db).LiveAsync();
+    Check(CatalogService.Card(cmLoaded).Price==70m,"offer applies on top of the marked-up price");
+    var cmOrder=await service.PlaceAsync(Customer("token-cm-markup"),new Dictionary<int,int>{{cmProduct.Id,2}});
+    Check(cmOrder.Items.Single().UnitPrice==70m && cmOrder.TotalAmount==cmOrder.Items.Sum(i=>i.Quantity*i.UnitPrice)-cmOrder.DiscountAmount+cmOrder.ShippingFee,"checkout charges the marked-up price with the offer on top");
+    OfferContext.MarkupPercent=0m;
     OfferContext.Live=[];
 }
 sealed class FakeSession : Microsoft.AspNetCore.Http.ISession

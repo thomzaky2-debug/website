@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
 namespace NileShop.Controllers;
-[Authorize(Roles = "Admin")]
+// Order, customer, payment and settings work stays administrator-only; catalog moderators never reach this controller.
+[Authorize(Roles = StaffRoles.Admin)]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class StoreAdminController(ApplicationDbContext db, CustomerAdminService customers, WalletService wallet, ProductImageService images, OrderOperations operations, NilePayService payments, AuditService audit, IDataProtectionProvider protection, NilePayClient gateway, IOptions<NilePayOptions> gatewayOptions, Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> users) : Controller
 {
@@ -154,7 +155,7 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
     {
         if(string.IsNullOrWhiteSpace(id))return null;
         var user=await users.FindByIdAsync(id);
-        return user is null||await users.IsInRoleAsync(user,"Admin")?null:user;
+        return user is null||await users.IsInRoleAsync(user,StaffRoles.Admin)||await users.IsInRoleAsync(user,StaffRoles.ContentManager)?null:user;
     }
     [HttpPost,ValidateAntiForgeryToken]
     public async Task<IActionResult> BlockCustomer(string id,string reason,bool confirmed)
@@ -324,6 +325,7 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         }
         if(!ModelState.IsValid){await SettingsData();return View(await SettingsPageModel(model,section));}
         var settings=await db.StoreSettings.OrderBy(s => s.Id).FirstAsync();
+        var details=$"Updated {section} settings";
         switch(section)
         {
             case "contact":
@@ -336,11 +338,14 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
                 settings.DeliveryPolicyEn=model.DeliveryPolicyEn;settings.DeliveryPolicyAr=model.DeliveryPolicyAr;break;
             case "returns":
                 settings.ReturnDays=model.ReturnDays;settings.CheckoutSessionLifetimeMinutes=model.CheckoutSessionLifetimeMinutes;settings.ReturnsPolicyEn=model.ReturnsPolicyEn;settings.ReturnsPolicyAr=model.ReturnsPolicyAr;break;
+            case "content-pricing":
+                details=$"Content manager markup {settings.ContentManagerMarkupPercent:0.##}% -> {model.ContentManagerMarkupPercent:0.##}%";
+                settings.ContentManagerMarkupPercent=model.ContentManagerMarkupPercent;break;
             default:
                 return BadRequest();
         }
         await db.SaveChangesAsync();
-        await audit.LogAsync("STORE_SETTINGS","Store",$"Updated {section} settings");TempData["Success"]="Admin_Saved";return RedirectToAction(nameof(Settings),new{anchor=section});
+        await audit.LogAsync("STORE_SETTINGS","Store",details);TempData["Success"]="Admin_Saved";return RedirectToAction(nameof(Settings),new{anchor=section});
     }
     // On a validation error the view still needs every section's values: refill from
     // the database and overlay only the posted section so the admin keeps their input.
@@ -354,6 +359,7 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
             case "free-delivery": settings.FreeDeliveryOfferEnabled=posted.FreeDeliveryOfferEnabled;settings.FreeDeliveryOfferThreshold=posted.FreeDeliveryOfferThreshold;settings.FreeDeliveryOfferLabelEn=posted.FreeDeliveryOfferLabelEn;settings.FreeDeliveryOfferLabelAr=posted.FreeDeliveryOfferLabelAr;break;
             case "delivery": settings.DeliveryPolicyEn=posted.DeliveryPolicyEn;settings.DeliveryPolicyAr=posted.DeliveryPolicyAr;break;
             case "returns": settings.ReturnDays=posted.ReturnDays;settings.CheckoutSessionLifetimeMinutes=posted.CheckoutSessionLifetimeMinutes;settings.ReturnsPolicyEn=posted.ReturnsPolicyEn;settings.ReturnsPolicyAr=posted.ReturnsPolicyAr;break;
+            case "content-pricing": settings.ContentManagerMarkupPercent=posted.ContentManagerMarkupPercent;break;
         }
         settings.ReturnsPolicyEn = ReturnPolicyWindow.Apply(settings.ReturnsPolicyEn, settings.ReturnDays, arabic: false);
         settings.ReturnsPolicyAr = ReturnPolicyWindow.Apply(settings.ReturnsPolicyAr, settings.ReturnDays, arabic: true);
@@ -433,6 +439,68 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         return null;
     }
     public async Task<IActionResult> Reports(string? from,string? to)=>View(await Report(ParseReportDate(from),ParseReportDate(to)));
+    // Staff access is administrator-only: granting the content-manager role is a permission change.
+    [HttpGet]
+    public async Task<IActionResult> ContentManagers()
+    {
+        var managers = await users.GetUsersInRoleAsync(StaffRoles.ContentManager);
+        return View(new ContentManagersViewModel(managers.OrderBy(user => user.Email, StringComparer.OrdinalIgnoreCase)
+            .Select(user => new ContentManagerRow(user.Id, user.Email ?? "", user.EmailConfirmed)).ToList()));
+    }
+    // The administrator creates the staff account itself: email, initial password, role, one step.
+    [HttpPost,ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateContentManager(string email,string password,string confirmPassword)
+    {
+        email=(email??"").Trim();
+        if(email.Length is 0 or > 254 || !email.Contains('@') || email.StartsWith('@') || email.EndsWith('@')){TempData["Error"]="Staff_Email_Invalid";return RedirectToAction(nameof(ContentManagers));}
+        if(string.IsNullOrWhiteSpace(password)){TempData["Error"]="Staff_Password_Required";return RedirectToAction(nameof(ContentManagers));}
+        if(!string.Equals(password,confirmPassword,System.StringComparison.Ordinal)){TempData["Error"]="Staff_Password_Mismatch";return RedirectToAction(nameof(ContentManagers));}
+        if(await users.FindByEmailAsync(email) is not null){TempData["Error"]="Staff_Email_Taken";return RedirectToAction(nameof(ContentManagers));}
+        var user=new Microsoft.AspNetCore.Identity.IdentityUser{UserName=email,Email=email};
+        if(!(await users.CreateAsync(user,password)).Succeeded){TempData["Error"]="Staff_Password_Weak";return RedirectToAction(nameof(ContentManagers));}
+        if(!(await users.AddToRoleAsync(user,StaffRoles.ContentManager)).Succeeded){await users.DeleteAsync(user);TempData["Error"]="Staff_Change_Failed";return RedirectToAction(nameof(ContentManagers));}
+        await audit.LogAsync("CONTENT_MANAGER_CREATED","User",$"{email} created with {StaffRoles.ContentManager}");
+        TempData["Success"]="Staff_Created";return RedirectToAction(nameof(ContentManagers));
+    }
+    // Per-person trail: every audit row this account produced (product changes, sign-ins).
+    [HttpGet]
+    public async Task<IActionResult> ContentManagerActivity(string id,int page=1)
+    {
+        var user=string.IsNullOrWhiteSpace(id)?null:await users.FindByIdAsync(id);
+        if(user is null)return NotFound();
+        if(!await users.IsInRoleAsync(user,StaffRoles.ContentManager)&&!await users.IsInRoleAsync(user,StaffRoles.Admin))return NotFound();
+        page=Math.Clamp(page,1,100000);
+        var email=user.Email??"";
+        var query=db.AuditLogs.AsNoTracking().Where(log=>log.UserEmail==email);
+        var count=await query.CountAsync();
+        var logs=await query.OrderByDescending(log=>log.Id).Skip((page-1)*50).Take(50).ToListAsync();
+        return View(new ContentManagerActivityViewModel(user.Id,email,user.EmailConfirmed,logs,page,Math.Max(1,(int)Math.Ceiling(count/50d)),count));
+    }
+    [HttpPost,ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddContentManager(string email)
+    {
+        email=(email??"").Trim();
+        if(email.Length is 0 or > 254){TempData["Error"]="Staff_UserNotFound";return RedirectToAction(nameof(ContentManagers));}
+        var user=await users.FindByEmailAsync(email);
+        if(user is null){TempData["Error"]="Staff_UserNotFound";return RedirectToAction(nameof(ContentManagers));}
+        if(await users.IsInRoleAsync(user,StaffRoles.Admin)){TempData["Error"]="Staff_AlreadyAdmin";return RedirectToAction(nameof(ContentManagers));}
+        if(await users.IsInRoleAsync(user,StaffRoles.ContentManager)){TempData["Error"]="Staff_AlreadyManager";return RedirectToAction(nameof(ContentManagers));}
+        if(!(await users.AddToRoleAsync(user,StaffRoles.ContentManager)).Succeeded){TempData["Error"]="Staff_Change_Failed";return RedirectToAction(nameof(ContentManagers));}
+        // Roles live in the auth cookie, so re-stamp the account to make the change take effect on the next request.
+        await users.UpdateSecurityStampAsync(user);
+        await audit.LogAsync("CONTENT_MANAGER_ADDED","User",$"{user.Email} granted {StaffRoles.ContentManager}");
+        TempData["Success"]="Staff_Added";return RedirectToAction(nameof(ContentManagers));
+    }
+    [HttpPost,ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveContentManager(string id)
+    {
+        var user=string.IsNullOrWhiteSpace(id)?null:await users.FindByIdAsync(id);
+        if(user is null)return NotFound();
+        if(!(await users.RemoveFromRoleAsync(user,StaffRoles.ContentManager)).Succeeded){TempData["Error"]="Staff_Change_Failed";return RedirectToAction(nameof(ContentManagers));}
+        await users.UpdateSecurityStampAsync(user);
+        await audit.LogAsync("CONTENT_MANAGER_REMOVED","User",$"{user.Email} lost {StaffRoles.ContentManager}");
+        TempData["Success"]="Staff_Removed";return RedirectToAction(nameof(ContentManagers));
+    }
     public async Task<IActionResult> Export(string? from,string? to)
     {
         var report=await Report(ParseReportDate(from),ParseReportDate(to));var csv="Date,Orders,CollectedEGP\r\n"+string.Join("\r\n",report.Days.Select(d=>$"{d.Date:yyyy-MM-dd},{d.Orders},{d.Collected.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)}"));

@@ -9,6 +9,8 @@ public class StoreSettings
     [MaxLength(500)] public string? AddressEn { get; set; }
     [MaxLength(500)] public string? AddressAr { get; set; }
     [Range(1, 90)] public int ReturnDays { get; set; } = 14;
+    // Markup over every base price a content manager enters; applies at read and checkout time, so changes re-price their products immediately.
+    [Range(typeof(decimal), "0", "1000", ParseLimitsInInvariantCulture = true)] public decimal ContentManagerMarkupPercent { get; set; } = 40m;
     [Range(1, 1440)] public int CheckoutSessionLifetimeMinutes { get; set; } = 15;
     public bool FreeDeliveryOfferEnabled { get; set; } = false;
     [Range(typeof(decimal), "0", "1000000", ParseLimitsInInvariantCulture = true)] public decimal FreeDeliveryOfferThreshold { get; set; } = 0m;

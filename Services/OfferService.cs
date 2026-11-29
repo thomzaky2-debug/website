@@ -7,7 +7,10 @@ namespace NileShop.Services;
 public static class OfferContext
 {
     static readonly AsyncLocal<IReadOnlyList<Offer>?> current = new();
+    static readonly AsyncLocal<decimal?> markupPercent = new();
     public static IReadOnlyList<Offer> Live { get => current.Value ?? []; set => current.Value = value; }
+    /// <summary>Store-wide markup over content-manager base prices for this request; 0 when unset.</summary>
+    public static decimal MarkupPercent { get => markupPercent.Value ?? 0m; set => markupPercent.Value = value; }
 }
 public class OfferService(ApplicationDbContext db)
 {

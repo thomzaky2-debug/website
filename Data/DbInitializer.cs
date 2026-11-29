@@ -10,7 +10,9 @@ public static class DbInitializer
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
         var users = services.GetRequiredService<UserManager<IdentityUser>>();
         static void Check(IdentityResult result) { if (!result.Succeeded) throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description))); }
-        if (!await roles.RoleExistsAsync("Admin")) Check(await roles.CreateAsync(new IdentityRole("Admin")));
+        if (!await roles.RoleExistsAsync(NileShop.Services.StaffRoles.Admin)) Check(await roles.CreateAsync(new IdentityRole(NileShop.Services.StaffRoles.Admin)));
+        // Catalog-only staff role; accounts are granted it from StoreAdmin > Content managers.
+        if (!await roles.RoleExistsAsync(NileShop.Services.StaffRoles.ContentManager)) Check(await roles.CreateAsync(new IdentityRole(NileShop.Services.StaffRoles.ContentManager)));
         var adminRoleId = await db.Roles.Where(role => role.NormalizedName == "ADMIN").Select(role => role.Id).SingleAsync();
         if (!await db.UserRoles.AnyAsync(role => role.RoleId == adminRoleId)) {
             var email = config["AdminSettings:Email"]?.Trim();
