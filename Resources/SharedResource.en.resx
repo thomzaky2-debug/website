@@ -89,7 +89,7 @@
   <data name="Staff_AlreadyModerator" xml:space="preserve"><value>This account is already a moderator.</value></data>
   <data name="Staff_Change_Failed" xml:space="preserve"><value>The change did not save. Try again.</value></data>
   <data name="Moderator" xml:space="preserve"><value>Content manager</value></data>
-  <data name="Content_Managers" xml:space="preserve"><value>Content managers</value></data>\n  <data name="Staff_AlreadyManager" xml:space="preserve"><value>This account is already a content manager.</value></data>\n  <data name="Access_Denied_Title" xml:space="preserve"><value>You cannot open this page</value></data>
+  <data name="Content_Managers" xml:space="preserve"><value>Content managers</value></data><data name="Content_Managers_Help" xml:space="preserve"><value>Add content manager accounts and review their activity.</value></data>\n  <data name="Staff_AlreadyManager" xml:space="preserve"><value>This account is already a content manager.</value></data>\n  <data name="Access_Denied_Title" xml:space="preserve"><value>You cannot open this page</value></data>
   <data name="Access_Denied_ContentManager" xml:space="preserve"><value>Content managers only manage the product catalog. Orders, customers, payments and settings belong to the administrator.</value></data>
   <data name="Staff_Create_Title" xml:space="preserve"><value>Create an account</value></data>
   <data name="Staff_Create_Intro" xml:space="preserve"><value>The account is created with this password and the content manager role in one step. Share the password with the person. Staff sign-in also asks for a one-time code sent to the account email.</value></data>

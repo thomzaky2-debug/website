@@ -89,7 +89,7 @@
   <data name="Staff_AlreadyModerator" xml:space="preserve"><value>الحساب ده مشرف بالفعل.</value></data>
   <data name="Staff_Change_Failed" xml:space="preserve"><value>التغيير ما اتحفظش. جرب تاني.</value></data>
   <data name="Moderator" xml:space="preserve"><value>مدير محتوى</value></data>
-  <data name="Content_Managers" xml:space="preserve"><value>مديرو المحتوى</value></data>\n  <data name="Staff_AlreadyManager" xml:space="preserve"><value>الحساب ده مدير محتوى بالفعل.</value></data>\n  <data name="Access_Denied_Title" xml:space="preserve"><value>مالكش صلاحية على الصفحة دي</value></data>
+  <data name="Content_Managers" xml:space="preserve"><value>مديرو المحتوى</value></data><data name="Content_Managers_Help" xml:space="preserve"><value>أضف حسابات مديري المحتوى وتابع نشاطهم.</value></data>\n  <data name="Staff_AlreadyManager" xml:space="preserve"><value>الحساب ده مدير محتوى بالفعل.</value></data>\n  <data name="Access_Denied_Title" xml:space="preserve"><value>مالكش صلاحية على الصفحة دي</value></data>
   <data name="Access_Denied_ContentManager" xml:space="preserve"><value>مدير المحتوى بيدير المنتجات بس. الطلبات والعملاء والمدفوعات والإعدادات للأدمن.</value></data>
   <data name="Staff_Create_Title" xml:space="preserve"><value>إنشاء حساب</value></data>
   <data name="Staff_Create_Intro" xml:space="preserve"><value>الحساب بيتعمل بالباسورد ده ومعاه صلاحية مدير المحتوى في خطوة واحدة. ابعت الباسورد للشخص. ودخول الفريق بيطلب كود لمرة واحدة على بريد الحساب.</value></data>
