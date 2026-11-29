@@ -38,7 +38,7 @@
     }
     message.textContent = document.body.dataset.asyncError;
   }
-  async function update(url, { method = 'GET', body, form, historyMode = 'replace' } = {}) {
+  async function update(url, { method = 'GET', body, form, historyMode = 'replace', scrollToTop = false } = {}) {
     if (busy) return false;
     if (new URL(url, location.href).origin !== location.origin) return false;
     busy = true;
@@ -111,7 +111,8 @@
         validation.setAttribute('tabindex', '-1');
         validation.focus({ preventScroll: true });
       }
-      window.scrollTo(position.x, position.y);
+      if (scrollToTop) window.scrollTo(0, 0);
+      else window.scrollTo(position.x, position.y);
       if (validation) {
         const message = validation.querySelector('li') || validation;
         if (message.textContent.trim()) window.NileShopToast?.(message.textContent.trim(), 'error');
@@ -149,7 +150,8 @@
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
     if (new URL(link.href).origin !== location.origin) return;
     event.preventDefault();
-    update(link.href, { historyMode: 'push' });
+    // Next/Previous pagination starts a new page of results, so land at the top of it.
+    update(link.href, { historyMode: 'push', scrollToTop: link.closest('.pagination') !== null });
   });
   document.addEventListener('change', event => {
     const form = event.target.form;
