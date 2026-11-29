@@ -29,13 +29,13 @@ public class NilePayService(ApplicationDbContext db, NilePayClient client, IOpti
                     }
                 };
             } else {
-                var productIds = order.Items.Select(i => i.ProductId).Distinct().ToArray();
+                var productIds = order.Items.Where(i => i.ProductId != null).Select(i => i.ProductId!.Value).Distinct().ToArray();
                 var categories = await db.Products.AsNoTracking().Where(p => productIds.Contains(p.Id))
                     .Include(p => p.Category).ThenInclude(c => c.Translations)
                     .ToDictionaryAsync(p => p.Id, p => p.Category.Translations.FirstOrDefault(t => t.LanguageCode == "en")?.Name ?? "Products", ct);
                 var lines = order.Items.OrderBy(i => i.Id).Select(i => new {
                     name = ItemName(i), quantity = i.Quantity, unitPrice = i.UnitPrice,
-                    category = Limit(categories.GetValueOrDefault(i.ProductId) ?? "Products", 100)
+                    category = Limit((i.ProductId is int pid ? categories.GetValueOrDefault(pid) : null) ?? "Products", 100)
                 }).ToList();
                 if (order.ShippingFee > 0) lines.Add(new { name = "Delivery - " + (order.ShippingMethodName ?? "Shipping"), quantity = 1, unitPrice = order.ShippingFee, category = "Delivery" });
                 if (lines.Count > 100 || lines.Sum(i => i.quantity * i.unitPrice) != payable) throw new NilePayException("Payment_Mismatch");

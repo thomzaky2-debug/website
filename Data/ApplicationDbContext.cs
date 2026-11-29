@@ -119,7 +119,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         b.Entity<Order>().HasIndex(x => x.CreatedAt);
         b.Entity<Order>().Property(x => x.TotalAmount).HasPrecision(18, 2);
         b.Entity<OrderItem>().Property(x => x.UnitPrice).HasPrecision(18, 2);
-        b.Entity<OrderItem>().HasOne(x => x.Product).WithMany().OnDelete(DeleteBehavior.Restrict);
+        b.Entity<OrderItem>().HasOne(x => x.Product).WithMany().OnDelete(DeleteBehavior.SetNull);
         b.Entity<AuditLog>().HasIndex(x => x.Timestamp);
         b.Entity<CategoryTranslation>().ToTable(t => t.HasCheckConstraint("CK_CategoryTranslation_Language", "[LanguageCode] IN ('en','ar')"));
         b.Entity<ProductTranslation>().ToTable(t => t.HasCheckConstraint("CK_ProductTranslation_Language", "[LanguageCode] IN ('en','ar')"));

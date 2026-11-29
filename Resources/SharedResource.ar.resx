@@ -117,4 +117,7 @@
   <data name="Cm_Current_Selling" xml:space="preserve"><value>السعر الحالي للعميل: {0} جنيه</value></data>
   <data name="Cm_Admin_Takeover_Note" xml:space="preserve"><value>السعر الأساسي من مدير المحتوى: {0} جنيه (نسبة {1}%). الحقل معروض بسعر العميل؛ الحفظ يعتمد السعر الظاهر كسعر نهائي.</value></data>
   <data name="Cm_BasePrice_Note" xml:space="preserve"><value>الأساسي {0} + {1}%</value></data>
+  <data name="Delete_Permanently" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="Admin_Confirm_PermanentDelete" xml:space="preserve"><value>حذف نهائي؟ المنتج هيتمسح من المتجر للأبد ومفيش تراجع. سجل الطلبات هيفضل زي ما هو.</value></data>
+  <data name="Admin_Deleted_Permanently" xml:space="preserve"><value>اتمسح نهائيًا. سجل الطلبات زي ما هو.</value></data>
 </root>

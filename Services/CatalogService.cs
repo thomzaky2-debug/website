@@ -48,10 +48,11 @@ public class CatalogService(ApplicationDbContext db)
     {
         var ids = await db.OrderItems
             .AsNoTracking()
+            .Where(i => i.ProductId != null)
             .GroupBy(i => i.ProductId)
             .OrderByDescending(g => g.Sum(i => i.Quantity))
             .Take(top)
-            .Select(g => g.Key)
+            .Select(g => g.Key!.Value)
             .ToListAsync();
         return ids.ToHashSet();
     }
