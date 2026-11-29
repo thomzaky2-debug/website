@@ -24,7 +24,7 @@ public class HomeController(CatalogService catalog, ApplicationDbContext db) : C
         var heroImage = await db.StoreSettings.AsNoTracking().Select(s=>s.HeroImageUrl).FirstOrDefaultAsync();
         return View(new LandingViewModel {HeroImageUrl=heroImage ?? "/assets/img/slider/slider0.jpg",Categories=categoryGroups,Featured=(featured.Count>0?featured:latest).Select(CatalogService.Card).ToList(),Latest=latest.Select(CatalogService.Card).ToList()});
     }
-    [HttpGet("/shop")]
+    [HttpGet("/shop", Name = "shop")]
     public async Task<IActionResult> Shop(string? q, string? category, int page = 1, decimal? minPrice = null, decimal? maxPrice = null, string sort = "relevance", bool inStock = false)
     {
         page = Math.Clamp(page, 1, 100000);
