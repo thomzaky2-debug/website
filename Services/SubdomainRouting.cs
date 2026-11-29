@@ -83,7 +83,7 @@ public class SubdomainMiddleware(RequestDelegate next, IOptions<SubdomainOptions
             // Root on admin host -> redirect to /StoreAdmin or /Account/Login
             if (path == "/" || string.IsNullOrWhiteSpace(path))
             {
-                var destination = context.User.Identity?.IsAuthenticated == true && context.User.IsInRole("Admin")
+                var destination = context.User.IsStaff()
                     ? "/StoreAdmin"
                     : "/Account/Login?returnUrl=%2FStoreAdmin";
                 context.Response.Redirect(destination);

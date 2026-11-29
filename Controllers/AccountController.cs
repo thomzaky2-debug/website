@@ -55,6 +55,7 @@ public class AccountController(UserManager<IdentityUser> users, SignInManager<Id
     {
         var user=await users.GetUserAsync(User);if(user is null)return RedirectToAction(nameof(Login));
         if(await users.IsInRoleAsync(user,"Admin"))return RedirectToAction("Dashboard","Admin");
+        if(await users.IsInRoleAsync(user,StaffRoles.ContentManager))return RedirectToAction("Products","Admin");
         return View(await BuildProfileAsync(user));
     }
     [Authorize, HttpPost("/Account/SendEmailVerification"), ValidateAntiForgeryToken, EnableRateLimiting("customer-auth")]
@@ -179,7 +180,8 @@ public class AccountController(UserManager<IdentityUser> users, SignInManager<Id
         var isAdminHost = SubdomainRouting.IsAdminHost(HttpContext, opts);
         if (User.Identity?.IsAuthenticated == true)
         {
-            if (User.IsInRole("Admin")) return LocalRedirect("/Admin/Dashboard");
+            if (User.IsAdmin()) return LocalRedirect("/Admin/Dashboard");
+            if (User.IsStaff()) return LocalRedirect("/Admin/Products");
             if (isAdminHost && !string.IsNullOrWhiteSpace(opts.ClientHost))
             {
                 return Redirect(SubdomainRouting.BuildTargetUrl(HttpContext, opts.ClientHost, "/Account"));
@@ -196,6 +198,9 @@ public class AccountController(UserManager<IdentityUser> users, SignInManager<Id
         var user=await users.FindByEmailAsync(model.Email.Trim());
         if(user is not null) {
             var isAdmin = await users.IsInRoleAsync(user,"Admin");
+            // Content managers sign in through the same staff flow but land on the catalog.
+            var isStaff = isAdmin || await users.IsInRoleAsync(user,StaffRoles.ContentManager);
+            var staffHome = isAdmin ? "/Admin/Dashboard" : "/Admin/Products";
             var opts = subOptions.Value;
             var isAdminHost = SubdomainRouting.IsAdminHost(HttpContext, opts);
             var result = otp.Enabled
@@ -205,27 +210,27 @@ public class AccountController(UserManager<IdentityUser> users, SignInManager<Id
             if(result.Succeeded) {
                 if (otp.Enabled)
                 {
-                    if (isAdminHost && !isAdmin)
+                    if (isAdminHost && !isStaff)
                     {
                         ModelState.AddModelError("", localizer["Admin_Portal_Restricted"]);
                         return View(model);
                     }
-                    var destination = isAdmin && !Url.IsLocalUrl(model.ReturnUrl)
-                        ? "/Admin/Dashboard" : SafeReturn(model.ReturnUrl);
-                    if (await otp.SendAsync(HttpContext, user, destination, isAdmin))
+                    var destination = isStaff && !Url.IsLocalUrl(model.ReturnUrl)
+                        ? staffHome : SafeReturn(model.ReturnUrl);
+                    if (await otp.SendAsync(HttpContext, user, destination, isStaff))
                         return RedirectToAction("Index", "EmailVerification");
                     ModelState.AddModelError("", localizer["Otp_Send_Failed"]);
                     return View(model);
                 }
                 AuthSession.ClearCheckout(HttpContext);
-                if(isAdmin) {
+                if(isStaff) {
                     HttpContext.User = await signIn.CreateUserPrincipalAsync(user);
-                    await audit.LogAsync("ADMIN_LOGIN","Identity",$"Admin {user.Email} signed in");
+                    await audit.LogAsync("STAFF_LOGIN","Identity",$"Staff {user.Email} signed in");
                     if (opts.Enabled && !string.IsNullOrWhiteSpace(opts.AdminHost) && !isAdminHost)
                     {
-                        return Redirect(SubdomainRouting.BuildTargetUrl(HttpContext, opts.AdminHost, "/StoreAdmin"));
+                        return Redirect(SubdomainRouting.BuildTargetUrl(HttpContext, opts.AdminHost, staffHome));
                     }
-                    return LocalRedirect(!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl) ? model.ReturnUrl! : "/Admin/Dashboard");
+                    return LocalRedirect(!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl) ? model.ReturnUrl! : staffHome);
                 }
                 if (isAdminHost) {
                     await signIn.SignOutAsync();
@@ -260,7 +265,7 @@ public class AccountController(UserManager<IdentityUser> users, SignInManager<Id
             user=candidates.FirstOrDefault(u=>WhatsAppOtpClient.NormalizePhone(u.PhoneNumber!)==normalized);
             if(user is not null)await PhoneOwnership.TryClaimAsync(db,user.Id,normalized);
         }
-        if(user is null || await users.IsInRoleAsync(user,"Admin")){
+        if(user is null || await users.IsInRoleAsync(user,"Admin") || await users.IsInRoleAsync(user,StaffRoles.ContentManager)){
             ModelState.AddModelError("",localizer["InvalidLogin"]);return View(model);
         }
         if(AccountBlock.IsBlocked(user)){ModelState.AddModelError("",localizer["Account_Blocked"]);return View(model);}

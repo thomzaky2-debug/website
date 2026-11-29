@@ -1,6 +1,6 @@
 @inject CartService Cart
 @inject NileShop.Data.ApplicationDbContext LayoutDb
-@{var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; var admin = User.IsInRole("Admin"); var currentAction=ViewContext.RouteData.Values["action"]?.ToString(); var currentController=ViewContext.RouteData.Values["controller"]?.ToString(); var socialLinks = LayoutDb.StoreSettings.OrderBy(s => s.Id).Select(s => new { s.FacebookUrl, s.InstagramUrl, s.TwitterUrl, s.WhatsAppUrl }).FirstOrDefault();}
+@{var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; var admin = User.IsStaff(); var currentAction=ViewContext.RouteData.Values["action"]?.ToString(); var currentController=ViewContext.RouteData.Values["controller"]?.ToString(); var socialLinks = LayoutDb.StoreSettings.OrderBy(s => s.Id).Select(s => new { s.FacebookUrl, s.InstagramUrl, s.TwitterUrl, s.WhatsAppUrl }).FirstOrDefault();}
 <!doctype html>
 <html class="no-js" lang="@lang" dir="@(lang == "ar" ? "rtl" : "ltr")">
 <head>

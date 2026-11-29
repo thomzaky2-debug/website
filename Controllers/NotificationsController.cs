@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NileShop.Data;
 using NileShop.Models;
+using NileShop.Services;
 namespace NileShop.Controllers;
 [Authorize, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class NotificationsController(ApplicationDbContext db, UserManager<IdentityUser> users) : Controller
@@ -46,7 +47,7 @@ public class NotificationsController(ApplicationDbContext db, UserManager<Identi
         ViewBag.ReadCounts = await db.NotificationReads.AsNoTracking().Where(r => historyIds.Contains(r.NotificationId))
             .GroupBy(r => r.NotificationId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
         ViewBag.CustomerCount = await db.Users.AsNoTracking().CountAsync(u =>
-            !db.UserRoles.Any(ur => ur.UserId == u.Id && db.Roles.Any(r => r.Id == ur.RoleId && r.Name == "Admin")));
+            !db.UserRoles.Any(ur => ur.UserId == u.Id && db.Roles.Any(r => r.Id == ur.RoleId && (r.Name == "Admin" || r.Name == StaffRoles.ContentManager))));
     }
     [Authorize(Roles = "Admin"), HttpGet("/Admin/Notifications/Customers")]
     public async Task<IActionResult> Customers(string? q)
@@ -54,7 +55,7 @@ public class NotificationsController(ApplicationDbContext db, UserManager<Identi
         q = q?.Trim();
         if (q?.Length > 100) return BadRequest();
         var customers = db.Users.AsNoTracking().Where(u => u.Email != null &&
-            !db.UserRoles.Any(ur => ur.UserId == u.Id && db.Roles.Any(r => r.Id == ur.RoleId && r.Name == "Admin")));
+            !db.UserRoles.Any(ur => ur.UserId == u.Id && db.Roles.Any(r => r.Id == ur.RoleId && (r.Name == "Admin" || r.Name == StaffRoles.ContentManager))));
         if (!string.IsNullOrEmpty(q)) customers = customers.Where(u => u.Email!.Contains(q) ||
             db.UserClaims.Any(c => c.UserId == u.Id && c.ClaimType == NileShop.ViewModels.CustomerProfileViewModel.FullNameClaim && c.ClaimValue != null && c.ClaimValue.Contains(q)));
         return Json(await customers.OrderBy(u => u.Email).Take(20).Select(u => new {
@@ -98,7 +99,7 @@ public class NotificationsController(ApplicationDbContext db, UserManager<Identi
         if (model.Audience == "customer" && !string.IsNullOrWhiteSpace(model.RecipientEmail))
         {
             recipient = await users.FindByEmailAsync(model.RecipientEmail.Trim());
-            if (recipient is null || await users.IsInRoleAsync(recipient, "Admin")) ModelState.AddModelError(nameof(model.RecipientEmail), "Customer email was not found. / البريد الإلكتروني للعميل غير موجود");
+            if (recipient is null || await users.IsInRoleAsync(recipient, StaffRoles.Admin) || await users.IsInRoleAsync(recipient, StaffRoles.ContentManager)) ModelState.AddModelError(nameof(model.RecipientEmail), "Customer email was not found. / البريد الإلكتروني للعميل غير موجود");
         }
         if (!ModelState.IsValid)
         {

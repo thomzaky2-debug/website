@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
 namespace NileShop.Controllers;
-[Authorize(Roles = "Admin")]
+// Order, customer, payment and settings work stays administrator-only; catalog moderators never reach this controller.
+[Authorize(Roles = StaffRoles.Admin)]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class StoreAdminController(ApplicationDbContext db, CustomerAdminService customers, WalletService wallet, ProductImageService images, OrderOperations operations, NilePayService payments, AuditService audit, IDataProtectionProvider protection, NilePayClient gateway, IOptions<NilePayOptions> gatewayOptions, Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> users) : Controller
 {
@@ -154,7 +155,7 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
     {
         if(string.IsNullOrWhiteSpace(id))return null;
         var user=await users.FindByIdAsync(id);
-        return user is null||await users.IsInRoleAsync(user,"Admin")?null:user;
+        return user is null||await users.IsInRoleAsync(user,StaffRoles.Admin)||await users.IsInRoleAsync(user,StaffRoles.ContentManager)?null:user;
     }
     [HttpPost,ValidateAntiForgeryToken]
     public async Task<IActionResult> BlockCustomer(string id,string reason,bool confirmed)
@@ -433,6 +434,39 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         return null;
     }
     public async Task<IActionResult> Reports(string? from,string? to)=>View(await Report(ParseReportDate(from),ParseReportDate(to)));
+    // Staff access is administrator-only: granting the content-manager role is a permission change.
+    [HttpGet]
+    public async Task<IActionResult> ContentManagers()
+    {
+        var managers = await users.GetUsersInRoleAsync(StaffRoles.ContentManager);
+        return View(new ContentManagersViewModel(managers.OrderBy(user => user.Email, StringComparer.OrdinalIgnoreCase)
+            .Select(user => new ContentManagerRow(user.Id, user.Email ?? "", user.EmailConfirmed)).ToList()));
+    }
+    [HttpPost,ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddContentManager(string email)
+    {
+        email=(email??"").Trim();
+        if(email.Length is 0 or > 254){TempData["Error"]="Staff_UserNotFound";return RedirectToAction(nameof(ContentManagers));}
+        var user=await users.FindByEmailAsync(email);
+        if(user is null){TempData["Error"]="Staff_UserNotFound";return RedirectToAction(nameof(ContentManagers));}
+        if(await users.IsInRoleAsync(user,StaffRoles.Admin)){TempData["Error"]="Staff_AlreadyAdmin";return RedirectToAction(nameof(ContentManagers));}
+        if(await users.IsInRoleAsync(user,StaffRoles.ContentManager)){TempData["Error"]="Staff_AlreadyManager";return RedirectToAction(nameof(ContentManagers));}
+        if(!(await users.AddToRoleAsync(user,StaffRoles.ContentManager)).Succeeded){TempData["Error"]="Staff_Change_Failed";return RedirectToAction(nameof(ContentManagers));}
+        // Roles live in the auth cookie, so re-stamp the account to make the change take effect on the next request.
+        await users.UpdateSecurityStampAsync(user);
+        await audit.LogAsync("CONTENT_MANAGER_ADDED","User",$"{user.Email} granted {StaffRoles.ContentManager}");
+        TempData["Success"]="Staff_Added";return RedirectToAction(nameof(ContentManagers));
+    }
+    [HttpPost,ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveContentManager(string id)
+    {
+        var user=string.IsNullOrWhiteSpace(id)?null:await users.FindByIdAsync(id);
+        if(user is null)return NotFound();
+        if(!(await users.RemoveFromRoleAsync(user,StaffRoles.ContentManager)).Succeeded){TempData["Error"]="Staff_Change_Failed";return RedirectToAction(nameof(ContentManagers));}
+        await users.UpdateSecurityStampAsync(user);
+        await audit.LogAsync("CONTENT_MANAGER_REMOVED","User",$"{user.Email} lost {StaffRoles.ContentManager}");
+        TempData["Success"]="Staff_Removed";return RedirectToAction(nameof(ContentManagers));
+    }
     public async Task<IActionResult> Export(string? from,string? to)
     {
         var report=await Report(ParseReportDate(from),ParseReportDate(to));var csv="Date,Orders,CollectedEGP\r\n"+string.Join("\r\n",report.Days.Select(d=>$"{d.Date:yyyy-MM-dd},{d.Orders},{d.Collected.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)}"));

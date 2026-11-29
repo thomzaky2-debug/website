@@ -33,7 +33,7 @@ public sealed class EmailVerificationController(
 
         var user = await users.FindByIdAsync(verified.UserId);
         if (user is null || user.SecurityStamp != verified.Stamp || await users.IsLockedOutAsync(user)
-            || await users.IsInRoleAsync(user, "Admin") != verified.Admin)
+            || (await users.IsInRoleAsync(user, StaffRoles.Admin) || await users.IsInRoleAsync(user, StaffRoles.ContentManager)) != verified.Admin)
             return View((false, false));
 
         // Channel-specific confirmation: an email-delivered code confirms the email;

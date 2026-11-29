@@ -68,4 +68,27 @@
   <data name="Order_Update_Tracking" xml:space="preserve"><value>تحديث بيانات الشحن</value></data>
   <data name="Order_Save_Tracking" xml:space="preserve"><value>حفظ بيانات الشحن</value></data>
   <data name="Order_Shipped_Help" xml:space="preserve"><value>الطلب اتشحن والعميل اتبلّغ. لو عايز تعدّل شركة التوصيل أو رقم التتبع عدّلهم هنا، ولما الطلب يوصل اضغط تأكيد التوصيل.</value></data>
+  <data name="Staff" xml:space="preserve"><value>الفريق</value></data>
+  <data name="Staff_Intro" xml:space="preserve"><value>مدير المحتوى بيدير المنتجات بس. ضيف الحساب بالبريد من هنا، واسحب الصلاحية من نفس الصفحة.</value></data>
+  <data name="Staff_Email_Label" xml:space="preserve"><value>بريد الحساب</value></data>
+  <data name="Staff_Email_Placeholder" xml:space="preserve"><value>name@example.com</value></data>
+  <data name="Staff_Add" xml:space="preserve"><value>إضافة مدير محتوى</value></data>
+  <data name="Staff_Remove" xml:space="preserve"><value>إزالة الصلاحية</value></data>
+  <data name="Staff_None" xml:space="preserve"><value>مفيش مديري محتوى لسه.</value></data>
+  <data name="Staff_Table_Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Staff_Register_Help" xml:space="preserve"><value>لازم يكون عنده حساب عادي في المتجر الأول: يسجل من صفحة إنشاء الحساب بنفس البريد، وبعدين تضيف البريد هنا.</value></data>
+  <data name="Staff_Scope_Title" xml:space="preserve"><value>مدير المحتوى يقدر يعمل إيه</value></data>
+  <data name="Staff_Scope_Can" xml:space="preserve"><value>يضيف منتجات ويعدل الاسم والوصف والصور والاختيارات والسعر والمخزون، ويخفي المنتج أو يظهره أو يؤرشفه.</value></data>
+  <data name="Staff_Scope_Cannot" xml:space="preserve"><value>مالوش صلاحية على: الطلبات والعملاء والمدفوعات والاسترداد والعروض والتقييمات والإعدادات والتقارير والسجلات وصلاحيات الفريق.</value></data>
+  <data name="Email_Confirmed" xml:space="preserve"><value>مؤكد</value></data>
+  <data name="Email_Not_Confirmed" xml:space="preserve"><value>غير مؤكد</value></data>
+  <data name="Staff_Added" xml:space="preserve"><value>تمت إضافة مدير المحتوى.</value></data>
+  <data name="Staff_Removed" xml:space="preserve"><value>تمت إزالة صلاحية مدير المحتوى.</value></data>
+  <data name="Staff_UserNotFound" xml:space="preserve"><value>مفيش حساب بالبريد ده. اطلب منه يعمل حساب الأول.</value></data>
+  <data name="Staff_AlreadyAdmin" xml:space="preserve"><value>الحساب ده أدمن بالفعل.</value></data>
+  <data name="Staff_AlreadyModerator" xml:space="preserve"><value>الحساب ده مشرف بالفعل.</value></data>
+  <data name="Staff_Change_Failed" xml:space="preserve"><value>التغيير ما اتحفظش. جرب تاني.</value></data>
+  <data name="Moderator" xml:space="preserve"><value>مدير محتوى</value></data>
+  <data name="Content_Managers" xml:space="preserve"><value>مديرو المحتوى</value></data>\n  <data name="Staff_AlreadyManager" xml:space="preserve"><value>الحساب ده مدير محتوى بالفعل.</value></data>\n  <data name="Access_Denied_Title" xml:space="preserve"><value>مالكش صلاحية على الصفحة دي</value></data>
+  <data name="Access_Denied_ContentManager" xml:space="preserve"><value>مدير المحتوى بيدير المنتجات بس. الطلبات والعملاء والمدفوعات والإعدادات للأدمن.</value></data>
 </root>

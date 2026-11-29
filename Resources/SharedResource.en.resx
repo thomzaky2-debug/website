@@ -68,4 +68,27 @@
   <data name="Order_Update_Tracking" xml:space="preserve"><value>Update shipping details</value></data>
   <data name="Order_Save_Tracking" xml:space="preserve"><value>Save shipping details</value></data>
   <data name="Order_Shipped_Help" xml:space="preserve"><value>The order is shipped and the customer was notified. Edit the carrier or tracking number here if needed, and tap Confirm delivery when it arrives.</value></data>
+  <data name="Staff" xml:space="preserve"><value>Staff</value></data>
+  <data name="Staff_Intro" xml:space="preserve"><value>Content managers manage the product catalog only. Add an account by email here, and remove access from the same page.</value></data>
+  <data name="Staff_Email_Label" xml:space="preserve"><value>Account email</value></data>
+  <data name="Staff_Email_Placeholder" xml:space="preserve"><value>name@example.com</value></data>
+  <data name="Staff_Add" xml:space="preserve"><value>Add content manager</value></data>
+  <data name="Staff_Remove" xml:space="preserve"><value>Remove access</value></data>
+  <data name="Staff_None" xml:space="preserve"><value>No content managers yet.</value></data>
+  <data name="Staff_Table_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Staff_Register_Help" xml:space="preserve"><value>The person needs a normal store account first: register at /Account/Register with that email, then add the same email here.</value></data>
+  <data name="Staff_Scope_Title" xml:space="preserve"><value>What a content manager can do</value></data>
+  <data name="Staff_Scope_Can" xml:space="preserve"><value>Add products and edit names, descriptions, images, options, price and stock. Hide, show or archive a product.</value></data>
+  <data name="Staff_Scope_Cannot" xml:space="preserve"><value>Cannot reach: orders, customers, payments, refunds, offers, reviews, settings, reports, logs and staff access.</value></data>
+  <data name="Email_Confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="Email_Not_Confirmed" xml:space="preserve"><value>Not confirmed</value></data>
+  <data name="Staff_Added" xml:space="preserve"><value>Content manager added.</value></data>
+  <data name="Staff_Removed" xml:space="preserve"><value>Content manager access removed.</value></data>
+  <data name="Staff_UserNotFound" xml:space="preserve"><value>No account uses this email. Ask them to register first.</value></data>
+  <data name="Staff_AlreadyAdmin" xml:space="preserve"><value>This account is already an administrator.</value></data>
+  <data name="Staff_AlreadyModerator" xml:space="preserve"><value>This account is already a moderator.</value></data>
+  <data name="Staff_Change_Failed" xml:space="preserve"><value>The change did not save. Try again.</value></data>
+  <data name="Moderator" xml:space="preserve"><value>Content manager</value></data>
+  <data name="Content_Managers" xml:space="preserve"><value>Content managers</value></data>\n  <data name="Staff_AlreadyManager" xml:space="preserve"><value>This account is already a content manager.</value></data>\n  <data name="Access_Denied_Title" xml:space="preserve"><value>You cannot open this page</value></data>
+  <data name="Access_Denied_ContentManager" xml:space="preserve"><value>Content managers only manage the product catalog. Orders, customers, payments and settings belong to the administrator.</value></data>
 </root>

@@ -8,7 +8,7 @@ namespace NileShop.Services;
 public class CustomerAdminService(ApplicationDbContext db)
 {
     public IQueryable<IdentityUser> Customers() => db.Users.AsNoTracking().Where(user =>
-        !db.UserRoles.Any(role => role.UserId == user.Id && db.Roles.Any(r => r.Id == role.RoleId && r.Name == "Admin")));
+        !db.UserRoles.Any(role => role.UserId == user.Id && db.Roles.Any(r => r.Id == role.RoleId && (r.Name == "Admin" || r.Name == StaffRoles.ContentManager))));
 
     public async Task<IReadOnlyList<CustomerAdminRow>> RowsAsync(IReadOnlyList<IdentityUser> users)
     {

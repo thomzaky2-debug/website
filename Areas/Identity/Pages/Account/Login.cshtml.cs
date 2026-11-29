@@ -14,19 +14,23 @@ public class LoginModel(SignInManager<IdentityUser> signIn, UserManager<Identity
     {
         if (!ModelState.IsValid) return Page();
         var user = await users.FindByEmailAsync(Email.Trim());
-        if(user is not null && await users.IsInRoleAsync(user,"Admin")) {
+        var isAdmin = user is not null && await users.IsInRoleAsync(user, StaffRoles.Admin);
+        var isStaff = isAdmin || (user is not null && await users.IsInRoleAsync(user, StaffRoles.ContentManager));
+        if(user is not null && isStaff) {
+            // Content managers use the same password + one-time-code flow, then land on the catalog.
+            var staffHome = isAdmin ? "/Admin/Dashboard" : "/Admin/Products";
             var result = otp.Enabled
                 ? await signIn.CheckPasswordSignInAsync(user, Password, lockoutOnFailure: true)
                 : await signIn.PasswordSignInAsync(user, Password, isPersistent: true, lockoutOnFailure: true);
             if (otp.Enabled && result.Succeeded)
             {
-                var destination = Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/Admin/Dashboard";
+                var destination = Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : staffHome;
                 if (await otp.SendAsync(HttpContext, user, destination, admin: true))
                     return RedirectToAction("Index", "EmailVerification", new { area = "" });
                 ModelState.AddModelError("", localizer["Otp_Send_Failed"]);
                 return Page();
             }
-            if(result.Succeeded){AuthSession.ClearCheckout(HttpContext);HttpContext.User = await signIn.CreateUserPrincipalAsync(user);await audit.LogAsync("ADMIN_LOGIN","Identity",$"Admin {user.Email} signed in");return LocalRedirect(!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)? ReturnUrl! : "/Admin/Dashboard");}
+            if(result.Succeeded){AuthSession.ClearCheckout(HttpContext);HttpContext.User = await signIn.CreateUserPrincipalAsync(user);await audit.LogAsync("STAFF_LOGIN","Identity",$"Staff {user.Email} signed in");return LocalRedirect(!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)? ReturnUrl! : staffHome);}
         }
         ModelState.AddModelError("",localizer["InvalidLogin"]);return Page();
     }

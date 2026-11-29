@@ -1,17 +1,19 @@
 @inject Microsoft.Extensions.Options.IOptions<NileShop.Services.SubdomainOptions> SubdomainOpts
-@{var controller=ViewContext.RouteData.Values["controller"]?.ToString();var action=ViewContext.RouteData.Values["action"]?.ToString(); var subOpts = SubdomainOpts.Value;}
+@{var controller=ViewContext.RouteData.Values["controller"]?.ToString();var action=ViewContext.RouteData.Values["action"]?.ToString(); var subOpts = SubdomainOpts.Value; var isAdmin = User.IsAdmin();}
 @foreach(var destination in new[]{
-    (Controller:"Admin",Action:"Dashboard",Title:"Nav_Dashboard",Active:controller=="Admin" && action=="Dashboard"),
-    (Controller:"Admin",Action:"Products",Title:"Products",Active:controller=="Admin" && action is "Products" or "CreateProduct" or "EditProduct"),
-    (Controller:"Admin",Action:"Categories",Title:"Categories",Active:controller=="Admin" && action is "Categories" or "CreateCategory" or "EditCategory"),
-    (Controller:"StoreAdmin",Action:"Index",Title:"Orders",Active:controller=="StoreAdmin" && action is "Index" or "Order"),
-    (Controller:"StoreAdmin",Action:"Customers",Title:"Customers",Active:controller=="StoreAdmin" && action is "Customers" or "Customer"),
-    (Controller:"OffersAdmin",Action:"Index",Title:"Offers",Active:controller=="OffersAdmin"),
-    (Controller:"StoreAdmin",Action:"Reviews",Title:"Review_Moderation",Active:controller=="StoreAdmin" && action=="Reviews"),
-    (Controller:"StoreAdmin",Action:"Reports",Title:"Sales_Reports",Active:controller=="StoreAdmin" && action=="Reports"),
-    (Controller:"StoreAdmin",Action:"Settings",Title:"Store_Settings",Active:controller=="StoreAdmin" && action=="Settings"),
-    (Controller:"Notifications",Action:"Manage",Title:"Notifications",Active:controller=="Notifications"),
-    (Controller:"Admin",Action:"AuditLogs",Title:"Logs",Active:controller=="Admin" && action=="AuditLogs")}){
+    (Controller:"Admin",Action:"Dashboard",Title:"Nav_Dashboard",AdminOnly:true,Active:controller=="Admin" && action=="Dashboard"),
+    (Controller:"Admin",Action:"Products",Title:"Products",AdminOnly:false,Active:controller=="Admin" && action is "Products" or "CreateProduct" or "EditProduct"),
+    (Controller:"Admin",Action:"Categories",Title:"Categories",AdminOnly:true,Active:controller=="Admin" && action is "Categories" or "CreateCategory" or "EditCategory"),
+    (Controller:"StoreAdmin",Action:"Index",Title:"Orders",AdminOnly:true,Active:controller=="StoreAdmin" && action is "Index" or "Order"),
+    (Controller:"StoreAdmin",Action:"Customers",Title:"Customers",AdminOnly:true,Active:controller=="StoreAdmin" && action is "Customers" or "Customer"),
+    (Controller:"OffersAdmin",Action:"Index",Title:"Offers",AdminOnly:true,Active:controller=="OffersAdmin"),
+    (Controller:"StoreAdmin",Action:"Reviews",Title:"Review_Moderation",AdminOnly:true,Active:controller=="StoreAdmin" && action=="Reviews"),
+    (Controller:"StoreAdmin",Action:"Reports",Title:"Sales_Reports",AdminOnly:true,Active:controller=="StoreAdmin" && action=="Reports"),
+    (Controller:"StoreAdmin",Action:"Settings",Title:"Store_Settings",AdminOnly:true,Active:controller=="StoreAdmin" && action=="Settings"),
+    (Controller:"StoreAdmin",Action:"ContentManagers",Title:"Content_Managers",AdminOnly:true,Active:controller=="StoreAdmin" && action=="ContentManagers"),
+    (Controller:"Notifications",Action:"Manage",Title:"Notifications",AdminOnly:true,Active:controller=="Notifications"),
+    (Controller:"Admin",Action:"AuditLogs",Title:"Logs",AdminOnly:true,Active:controller=="Admin" && action=="AuditLogs")}){
+    if(destination.AdminOnly && !isAdmin){continue;}
     <a asp-controller="@destination.Controller" asp-action="@destination.Action" aria-current="@(destination.Active?"page":null)">@Localizer[destination.Title]</a>
 }
 @if(subOpts.Enabled && !string.IsNullOrWhiteSpace(subOpts.ClientHost)){

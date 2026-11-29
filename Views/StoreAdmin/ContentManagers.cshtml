@@ -1,0 +1,23 @@
+@model ContentManagersViewModel
+@{ViewData["Title"]=Localizer["Content_Managers"];}
+<div class="section-head"><div><span class="eyebrow">Chic & Unique · @Localizer["Admin_Navigation"]</span><h1>@Localizer["Content_Managers"]</h1><p class="muted">@Localizer["Staff_Intro"]</p></div></div>
+<form asp-action="AddContentManager" method="post" class="panel operation-filters">
+    <div class="field"><label for="content-manager-email">@Localizer["Staff_Email_Label"]</label><input id="content-manager-email" name="email" type="email" maxlength="254" required placeholder="@Localizer["Staff_Email_Placeholder"]" dir="ltr"/></div>
+    <button class="primary-button">@Localizer["Staff_Add"]</button>
+</form>
+<p class="muted">@Localizer["Staff_Register_Help"]</p>
+<div class="admin-products">
+    <table class="admin-products-table"><thead><tr><th scope="col">@Localizer["Staff_Table_Email"]</th><th scope="col">@Localizer["Status"]</th><th scope="col" class="actions-heading">@Localizer["Actions"]</th></tr></thead><tbody>
+    @foreach(var manager in Model.Managers){<tr>
+        <td data-label="@Localizer["Staff_Table_Email"]"><strong dir="ltr">@manager.Email</strong></td>
+        <td data-label="@Localizer["Status"]"><span class="status-pill @(manager.EmailConfirmed?"":"off")">@Localizer[manager.EmailConfirmed?"Email_Confirmed":"Email_Not_Confirmed"]</span></td>
+        <td data-label="@Localizer["Actions"]"><div class="admin-product-actions"><form asp-action="RemoveContentManager" method="post" data-confirm><input type="hidden" name="id" value="@manager.Id"/><button type="submit" class="action-link danger">@Localizer["Staff_Remove"]</button></form></div></td>
+    </tr>}
+    </tbody></table>
+    @if(!Model.Managers.Any()){<div class="admin-empty">@Localizer["Staff_None"]</div>}
+</div>
+<div class="panel staff-scope">
+    <h2>@Localizer["Staff_Scope_Title"]</h2>
+    <p>@Localizer["Staff_Scope_Can"]</p>
+    <p class="muted">@Localizer["Staff_Scope_Cannot"]</p>
+</div>
