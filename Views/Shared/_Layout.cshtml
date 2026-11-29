@@ -8,7 +8,7 @@
   @if (ViewData["Robots"] is string robots) {<meta name="robots" content="@robots"/>}
   <meta name="theme-color" content="#073349"/>@if (LanguagePreferences.IsAdminContext(Context)) {<link rel="manifest" href="~/manifest-admin.webmanifest"/><meta name="mobile-web-app-capable" content="yes"/>}<meta name="description" content="Chic & Unique · @Localizer["Hero_Tag"]"/>
   <title>@ViewData["Title"] · Chic &amp; Unique</title>
-  <script nonce="@Context.Items["CspNonce"]">try{var _dm=localStorage.getItem('darkMode');if(_dm==='true'||(_dm===null&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark-mode');}catch(e){}</script>
+  <script nonce="@Context.Items["CspNonce"]">try{var _dm=localStorage.getItem('darkMode');if(_dm==='true'||(_dm===null&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark-mode');}catch(e){}try{var _sv=localStorage.getItem('shopView');if(_sv==='list'||_sv==='grid')document.documentElement.setAttribute('data-shop-view',_sv);}catch(e){}</script>
   <link rel="icon" type="image/png" href="~/assets/favicon/favicon.png"/>
   <link rel="shortcut icon" href="~/assets/favicon/favicon.ico"/>
   <link rel="apple-touch-icon" href="~/assets/favicon/icon-192.png"/>
@@ -68,6 +68,6 @@
 <div class="cookie-consent" id="cookieConsent"><div class="cookie-consent-text">@Localizer["Studio_Cookies"]</div><button class="cookie-consent-btn" id="acceptCookies">@Localizer["Studio_Got_It"]</button></div>
 <script src="~/assets/js/async-updates.js" asp-append-version="true"></script>
 <script src="~/assets/js/custom-select.js" asp-append-version="true"></script>
-<script src="~/assets/js/app.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts", required:false)
+<script src="~/assets/js/shop-view.js" asp-append-version="true"></script><script src="~/assets/js/app.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts", required:false)
 @if (LanguagePreferences.IsAdminContext(Context)) {<script nonce="@Context.Items["CspNonce"]">if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js');});}</script>}
 </body></html>

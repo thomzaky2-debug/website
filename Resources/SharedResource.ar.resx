@@ -120,4 +120,7 @@
   <data name="Delete_Permanently" xml:space="preserve"><value>حذف نهائي</value></data>
   <data name="Admin_Confirm_PermanentDelete" xml:space="preserve"><value>حذف نهائي؟ المنتج هيتمسح من المتجر للأبد ومفيش تراجع. سجل الطلبات هيفضل زي ما هو.</value></data>
   <data name="Admin_Deleted_Permanently" xml:space="preserve"><value>اتمسح نهائيًا. سجل الطلبات زي ما هو.</value></data>
+  <data name="View_Mode" xml:space="preserve"><value>طريقة العرض</value></data>
+  <data name="View_Grid" xml:space="preserve"><value>شبكة</value></data>
+  <data name="View_List" xml:space="preserve"><value>قائمة</value></data>
 </root>
