@@ -19,9 +19,12 @@ public static class OfferPricing
     public static HashSet<int> ParseIds(string? csv) => (csv ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Select(x => int.TryParse(x, out var v) ? v : 0).Where(v => v > 0).ToHashSet();
 
-    /// <summary>Customer-facing price for a product whose stored price is a content manager's base cost, before offers. Markup rounds to piasters; offers then reduce the marked-up price.</summary>
+    /// <summary>Customer-facing price for a product whose stored price is a content manager's base cost, before offers. The marked-up price rounds to the nearest 5 EGP so storefront prices stay clean; offers then reduce the marked-up price.</summary>
     public static decimal Selling(decimal storedPrice, bool isContentManagerBase, decimal markupPercent) =>
-        isContentManagerBase ? decimal.Round(storedPrice * (100m + Math.Max(0m, markupPercent)) / 100m, 2, MidpointRounding.AwayFromZero) : storedPrice;
+        isContentManagerBase ? Round5(storedPrice * (100m + Math.Max(0m, markupPercent)) / 100m) : storedPrice;
+
+    /// <summary>Nearest multiple of 5, halves up (252.5 -> 255), never below 5.</summary>
+    public static decimal Round5(decimal amount) => Math.Max(5m, 5m * decimal.Round(amount / 5m, 0, MidpointRounding.AwayFromZero));
 
     /// <summary>Price after one offer, rounded to piasters. Null when the offer would not lower the price.</summary>
     public static decimal? Reduce(decimal price, Offer o)
