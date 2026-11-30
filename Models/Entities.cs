@@ -27,6 +27,8 @@ public class Product
     public decimal? OldPrice { get; set; }
     // True when Price/OldPrice are a content manager's base cost: the customer-facing price applies the store markup on top at read and checkout time.
     public bool PriceIsContentManagerBase { get; set; }
+    // True after a content manager creates or edits the product, until an admin reviews it (marks it reviewed or saves it). Admins see these first.
+    public bool NeedsReview { get; set; }
     public int StockQuantity { get; set; }
     [MaxLength(500)] public string? ImageUrl { get; set; }
     public int CategoryId { get; set; }
