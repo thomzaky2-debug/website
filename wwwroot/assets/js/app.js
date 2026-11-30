@@ -208,6 +208,27 @@ document.querySelector('#ImageUrl')?.addEventListener('change',function(){
  updateEditorPreview();
 }, { signal: lifecycle.signal });
 window.addEventListener('pagehide',()=>{if(editorPreview?.dataset.objectUrl)URL.revokeObjectURL(editorPreview.dataset.objectUrl);}, { signal: lifecycle.signal });
+// Store settings: one section at a time (the nav acts as tabs) so the page stays short on a phone.
+const settingsPage=document.querySelector('.settings-page');
+if(settingsPage){
+ const sections=[...settingsPage.querySelectorAll('section.settings-section')];
+ const links=[...settingsPage.querySelectorAll('.settings-nav a[href^="#"]')];
+ const unit=section=>section.closest('form.settings-store-form')||section;
+ const show=(id,updateHash)=>{
+  if(!sections.some(section=>section.id===id))id=sections[0]?.id;
+  for(const section of sections)unit(section).hidden=section.id!==id;
+  for(const link of links){const on=link.getAttribute('href')==='#'+id;link.classList.toggle('is-active',on);if(on)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');if(on)link.scrollIntoView({block:'nearest',inline:'center'});}
+  if(updateHash)history.replaceState(null,'','#'+id);
+ };
+ settingsPage.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');if(!link||!settingsPage.contains(link))return;
+  const id=link.getAttribute('href').slice(1);if(!sections.some(section=>section.id===id))return;
+  event.preventDefault();show(id,true);
+  const nav=settingsPage.querySelector('.settings-nav');if(nav)window.scrollTo({top:Math.max(0,nav.getBoundingClientRect().top+window.scrollY-70),behavior:'smooth'});
+ }, { signal: lifecycle.signal });
+ if(sections.length)show(location.hash.slice(1),false);
+ window.addEventListener('hashchange',()=>{if(sections.length)show(location.hash.slice(1),false);}, { signal: lifecycle.signal });
+}
 // Quantity updates are serialized so rapid changes cannot overwrite a newer cart.
 const quantityForms=document.querySelectorAll('[data-auto-quantity]');
 if(quantityForms.length){
