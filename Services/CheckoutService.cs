@@ -50,7 +50,7 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var order = new Order {
             CustomerUserId = customer.CustomerUserId,
-            ShippingFee = shipping?.Fee ?? 0, ShippingMethodName = shipping?.NameEn, DeliveryMinDays = shipping?.MinDays ?? 0, DeliveryMaxDays = shipping?.MaxDays ?? 0,
+            ShippingFee = 0m, ShippingMethodName = shipping?.NameEn, DeliveryMinDays = shipping?.MinDays ?? 0, DeliveryMaxDays = shipping?.MaxDays ?? 0,
             OrderNumber = $"NILE-{CairoTime.Now:yyyyMMdd}-{Convert.ToHexString(RandomNumberGenerator.GetBytes(6))}",
             CheckoutToken = customer.CheckoutToken, InstaPaySenderHandle = senderHandle, CustomerName = customer.CustomerName.Trim(),
             CustomerEmail = customer.CustomerEmail.Trim(), CustomerPhone = customer.CustomerPhone.Trim(), ShippingAddress = customer.ShippingAddress.Trim()
@@ -69,9 +69,7 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
             order.Items.Add(new OrderItem { SelectedSize = selection.Size, SelectedColor = selection.Color, ProductName = CatalogService.Name(p), ProductId = id, Quantity = quantity, UnitPrice = OfferPricing.Best(p.Id, p.CategoryId, selling, liveOffers)?.Price ?? selling });
         }
         var itemsTotal = order.Items.Sum(x => x.Quantity * x.UnitPrice);
-        var freeDelivery = OfferPricing.FreeDelivery(storeSettings?.FreeDeliveryOfferEnabled == true, storeSettings?.FreeDeliveryOfferThreshold ?? 0m, liveOffers);
-        var qualifiesForFreeDelivery = freeDelivery.Enabled && itemsTotal >= freeDelivery.Threshold;
-        order.ShippingFee = qualifiesForFreeDelivery ? 0m : (shipping?.Fee ?? 0);
+        // Delivery is free for every order: no shipping fee is ever added to the products total.
         var orderDiscount = OfferPricing.OrderDiscount(itemsTotal, liveOffers);
         order.DiscountAmount = orderDiscount.Amount; order.DiscountLabel = orderDiscount.Offer?.TitleEn;
         order.TotalAmount = itemsTotal - order.DiscountAmount + order.ShippingFee;

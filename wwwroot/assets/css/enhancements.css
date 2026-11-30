@@ -4296,6 +4296,31 @@ html.dark-mode .copy-input-group code {
   }
 }
 
+/* Free shipping notice */
+.checkout-shipping-notice {
+  margin-block-start: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(8, 125, 129, 0.08), rgba(16, 185, 129, 0.12));
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.checkout-shipping-notice p { margin: 0; font-size: .95rem; line-height: 1.6; }
+.checkout-shipping-notice-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: rgba(16, 185, 129, 0.2);
+  color: #059669;
+}
+
 /* Free Delivery Offer Banner & Badges */
 .checkout-offer-banner {
   margin-block-start: 14px;

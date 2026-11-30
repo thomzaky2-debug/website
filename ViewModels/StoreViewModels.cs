@@ -51,7 +51,7 @@ public class CheckoutViewModel : IValidatableObject
     public string? FreeDeliveryOfferLabel { get; set; }
     public bool IsFreeDeliveryQualified => FreeDeliveryOfferEnabled && Cart.Total >= FreeDeliveryOfferThreshold;
     public decimal StandardShippingFee => ShippingMethods.FirstOrDefault(s => s.Id == ShippingMethodId)?.Fee ?? 0;
-    public decimal ShippingFee => IsFreeDeliveryQualified ? 0m : StandardShippingFee;
+    public decimal ShippingFee => 0m; // Delivery is free: checkout never adds a shipping fee to the products total.
     public decimal TotalWithShipping => Cart.TotalAfterDiscount + ShippingFee;
     public decimal WalletAppliedPreview => UseWallet ? Math.Min(WalletBalance, TotalWithShipping) : 0m;
     public decimal PayablePreview => Math.Max(0m, TotalWithShipping - WalletAppliedPreview);
