@@ -301,7 +301,6 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         return RedirectToAction(nameof(Order),new{id=email.OrderId});
     }
     async Task SettingsData() {
-        ViewData["Shipping"]=await db.ShippingMethods.AsNoTracking().OrderBy(s=>s.Id).ToListAsync();
         ViewData["GatewayReady"]=gateway.Ready;
         ViewData["GatewayOrigin"]=gatewayOptions.Value.ApiUrl;
         ViewData["PublicUrl"]=gatewayOptions.Value.PublicUrl;
@@ -417,14 +416,6 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         if(!string.IsNullOrEmpty(model.NewPassword))mail.EncryptedPassword=protection.CreateProtector("NileShop.SMTP.v1").Protect(model.NewPassword);
         await db.SaveChangesAsync();
         await audit.LogAsync("SMTP_SETTINGS","Store","Updated mail delivery settings");TempData["Success"]="Admin_Saved";return RedirectToAction(nameof(Settings),new{anchor="email"});
-    }
-    [HttpPost,ValidateAntiForgeryToken]
-    public async Task<IActionResult> Shipping(ShippingMethod model)
-    {
-        if(!ModelState.IsValid||model.MaxDays<model.MinDays||decimal.Round(model.Fee,2)!=model.Fee)return BadRequest();
-        if(model.Id==0)db.ShippingMethods.Add(model);
-        else {var shipping=await db.ShippingMethods.FindAsync(model.Id);if(shipping is null)return NotFound();db.Entry(shipping).CurrentValues.SetValues(model);}
-        await audit.LogAsync("SHIPPING_SETTINGS","Shipping",$"Method {model.Id}");return RedirectToAction(nameof(Settings));
     }
     async Task<ReportViewModel> Report(DateTime? from,DateTime? to)
     {

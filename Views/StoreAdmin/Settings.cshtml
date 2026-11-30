@@ -1,8 +1,6 @@
 @model StoreSettings
 @{
     ViewData["Title"] = Localizer["Store_Settings"];
-    var methods = (ViewData["Shipping"] as IEnumerable<ShippingMethod> ?? []).ToList();
-    var activeZones = methods.Count(m => m.IsActive);
     var mail = ViewData["Mail"] as MailSettingsViewModel ?? new();
     var gatewayReady = (bool)(ViewData["GatewayReady"] ?? false);
     var gatewayOrigin = ViewData["GatewayOrigin"] as string ?? "";
@@ -20,15 +18,6 @@
   </div>
 
   <div class="settings-status-strip">
-    <a class="settings-kpi panel" href="#shipping">
-      <span class="settings-kpi-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8Z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-      </span>
-      <div>
-        <small>@Localizer["Shipping_Area"]</small>
-        <strong>@activeZones / @methods.Count @Localizer["Active"]</strong>
-      </div>
-    </a>
     <a class="settings-kpi panel" href="#returns">
       <span class="settings-kpi-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
@@ -70,10 +59,6 @@
       <a href="#returns">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         <span>@Localizer["Returns"]</span>
-      </a>
-      <a href="#shipping">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8Z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-        <span>@Localizer["Shipping_Area"]</span>
       </a>
       <a href="#payment">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
@@ -245,7 +230,6 @@
               <span asp-validation-for="DeliveryPolicyAr"></span>
             </div>
           </div>
-          <p class="settings-info-note muted">@Localizer["Delivery_Policy_Token_Help"] <code dir="ltr">{{DELIVERY_AREAS}}</code></p>
           <div class="settings-actions">
             <button type="submit" class="primary-button">@Localizer["Save"]</button>
           </div>
@@ -292,103 +276,6 @@
           </div>
         </section>
       </form>
-
-      <!-- 3. Shipping / Delivery Areas -->
-      <section id="shipping" class="settings-section panel settings-card">
-        <header class="settings-card-head">
-          <span class="settings-card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8Z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-          </span>
-          <div>
-            <h2>@Localizer["Shipping_Area"]</h2>
-            <p class="muted">@Localizer["Settings_Zone_Help"]</p>
-          </div>
-        </header>
-
-        <div class="shipping-zones-list">
-          @foreach (var method in methods)
-          {
-            <form asp-action="Shipping" method="post" class="shipping-zone-card" data-async-form>
-              <input type="hidden" name="Id" value="@method.Id"/>
-              <header class="shipping-zone-head">
-                <div>
-                  <h3>@method.NameEn <span class="muted">· @method.NameAr</span></h3>
-                  <small class="muted">@method.Fee.ToString("N2") EGP · @method.MinDays–@method.MaxDays @Localizer["Business_Days"]</small>
-                </div>
-                <span class="status-pill @(method.IsActive?"":"off")">@Localizer[method.IsActive?"Active":"Inactive"]</span>
-              </header>
-              <div class="settings-grid">
-                <div class="settings-field">
-                  <label>@Localizer["Name_En"]</label>
-                  <input name="NameEn" value="@method.NameEn" required maxlength="100" dir="ltr"/>
-                </div>
-                <div class="settings-field">
-                  <label>@Localizer["Name_Ar"]</label>
-                  <input name="NameAr" value="@method.NameAr" required maxlength="100" dir="rtl"/>
-                </div>
-              </div>
-              <div class="settings-grid settings-grid-3">
-                <div class="settings-field">
-                  <label>@Localizer["Shipping_Fee"] (EGP)</label>
-                  <input name="Fee" type="number" step="0.01" min="0" max="10000" value="@method.Fee.ToString(CultureInfo.InvariantCulture)" required/>
-                </div>
-                <div class="settings-field">
-                  <label>@Localizer["Days_Min"]</label>
-                  <input name="MinDays" type="number" min="1" max="60" value="@method.MinDays" required/>
-                </div>
-                <div class="settings-field">
-                  <label>@Localizer["Days_Max"]</label>
-                  <input name="MaxDays" type="number" min="1" max="60" value="@method.MaxDays" required/>
-                </div>
-              </div>
-              <div class="shipping-zone-footer">
-                <label class="settings-toggle-check">
-                  <input name="IsActive" type="checkbox" value="true" checked="@method.IsActive"/>
-                  <span>@Localizer["Active"]</span>
-                </label>
-                <button type="submit" class="btn-account-secondary">@Localizer["Update"]</button>
-              </div>
-            </form>
-          }
-        </div>
-
-        <details class="shipping-add-accordion">
-          <summary>
-            <span>+ @Localizer["Add_Shipping"]</span>
-            <span class="security-chevron" aria-hidden="true">⌄</span>
-          </summary>
-          <form asp-action="Shipping" method="post" class="shipping-add-form" data-async-form>
-            <div class="settings-grid">
-              <div class="settings-field">
-                <label>@Localizer["Name_En"]</label>
-                <input name="NameEn" required maxlength="100" dir="ltr"/>
-              </div>
-              <div class="settings-field">
-                <label>@Localizer["Name_Ar"]</label>
-                <input name="NameAr" dir="rtl" required maxlength="100"/>
-              </div>
-            </div>
-            <div class="settings-grid settings-grid-3">
-              <div class="settings-field">
-                <label>@Localizer["Shipping_Fee"] (EGP)</label>
-                <input name="Fee" type="number" step="0.01" min="0" max="10000" required/>
-              </div>
-              <div class="settings-field">
-                <label>@Localizer["Days_Min"]</label>
-                <input name="MinDays" type="number" min="1" max="60" required/>
-              </div>
-              <div class="settings-field">
-                <label>@Localizer["Days_Max"]</label>
-                <input name="MaxDays" type="number" min="1" max="60" required/>
-              </div>
-            </div>
-            <input type="hidden" name="IsActive" value="true"/>
-            <div class="settings-card-footer">
-              <button type="submit" class="primary-button">@Localizer["Add_Shipping"]</button>
-            </div>
-          </form>
-        </details>
-      </section>
 
       <!-- 4. Payment Gateway (NilePay) -->
       <section id="payment" class="settings-section panel settings-card">
