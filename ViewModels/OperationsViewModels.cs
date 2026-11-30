@@ -19,4 +19,4 @@ public record CustomerAdminRow(string Id, string Email, string Phone, string Nam
     int Orders, int PaidOrders, decimal PaidOrderValue, DateTime? LastOrderAt);
 public record CustomersAdminViewModel(IReadOnlyList<CustomerAdminRow> Customers, string? Search, int Page, int Pages, int TotalMatches, string Segment);
 public record CustomerDetailAdminViewModel(CustomerAdminRow Customer, decimal WalletBalance, int SavedCount, int ReviewCount,
-    IReadOnlyList<Order> Orders, int Page, int Pages, IReadOnlyList<WalletTransaction> WalletTransactions, IReadOnlyList<ProductReview> Reviews);
+    IReadOnlyList<Order> Orders, int Page, int Pages, IReadOnlyList<WalletTransaction> WalletTransactions, IReadOnlyList<ProductReview> Reviews, decimal CustomerDiscount = 0m);

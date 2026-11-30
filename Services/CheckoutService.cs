@@ -36,6 +36,7 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
             if (openCount >= maxPerAccount) throw new CheckoutException("Checkout_TooManyUnpaid");
         }
         var liveOffers = await new OfferService(db).LiveAsync();
+        var customerDiscount = await new CustomerDiscountService(db).GetAsync(customer.CustomerUserId);
         var storeSettings = await db.StoreSettings.AsNoTracking().OrderBy(s => s.Id).FirstOrDefaultAsync();
         var markupPercent = storeSettings?.ContentManagerMarkupPercent ?? 0m;
         var clientIp = http?.HttpContext?.Connection.RemoteIpAddress?.ToString();
@@ -64,7 +65,7 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.StockQuantity, x => x.StockQuantity - quantity));
             if (changed != 1) throw new CheckoutException("Error_StockChanged");
             var selling = OfferPricing.Selling(p.Price, p.PriceIsContentManagerBase, markupPercent);
-            order.Items.Add(new OrderItem { SelectedSize = selection.Size, SelectedColor = selection.Color, ProductName = CatalogService.Name(p), ProductId = id, Quantity = quantity, UnitPrice = OfferPricing.Best(p.Id, p.CategoryId, selling, liveOffers)?.Price ?? selling });
+            order.Items.Add(new OrderItem { SelectedSize = selection.Size, SelectedColor = selection.Color, ProductName = CatalogService.Name(p), ProductId = id, Quantity = quantity, UnitPrice = CustomerDiscountService.Apply(OfferPricing.Best(p.Id, p.CategoryId, selling, liveOffers)?.Price ?? selling, customerDiscount) });
         }
         var itemsTotal = order.Items.Sum(x => x.Quantity * x.UnitPrice);
         // The shipping company sets the delivery fee; it is never added to the products total.

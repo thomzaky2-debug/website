@@ -45,7 +45,7 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
             .Include(review => review.Product).ThenInclude(product => product.Translations).OrderByDescending(review => review.Id).Take(5).ToListAsync();
         return View(new CustomerDetailAdminViewModel(customer, await wallet.GetBalanceAsync(id),
             await db.SavedProducts.CountAsync(saved => saved.UserId == id), await db.ProductReviews.CountAsync(review => review.UserId == id),
-            orders, page, (int)Math.Ceiling(customer.Orders / 20d), await wallet.GetTransactionsAsync(id, 10), reviews));
+            orders, page, (int)Math.Ceiling(customer.Orders / 20d), await wallet.GetTransactionsAsync(id, 10), reviews, await new CustomerDiscountService(db).GetAsync(id)));
     }
     public async Task<IActionResult> Reviews(int page=1)
     {
@@ -156,6 +156,14 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         if(string.IsNullOrWhiteSpace(id))return null;
         var user=await users.FindByIdAsync(id);
         return user is null||await users.IsInRoleAsync(user,StaffRoles.Admin)||await users.IsInRoleAsync(user,StaffRoles.ContentManager)?null:user;
+    }
+    [HttpPost,ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetCustomerDiscount(string id,string amount)
+    {
+        var user=await CustomerForActionAsync(id);if(user is null)return NotFound();
+        if(!decimal.TryParse((amount??"").Trim().Replace(',','.'),System.Globalization.NumberStyles.Number,System.Globalization.CultureInfo.InvariantCulture,out var value)||!await new CustomerDiscountService(db).SetAsync(id,value)){TempData["Error"]="Customer_Discount_Invalid";return RedirectToAction(nameof(Customer),new{id});}
+        await audit.LogAsync("CUSTOMER_DISCOUNT","Customer",value>0?$"{user.Email}: {value:0.##} EGP off every unit":$"{user.Email}: customer discount removed");
+        TempData["Success"]="Admin_Saved";return RedirectToAction(nameof(Customer),new{id});
     }
     [HttpPost,ValidateAntiForgeryToken]
     public async Task<IActionResult> BlockCustomer(string id,string reason,bool confirmed)

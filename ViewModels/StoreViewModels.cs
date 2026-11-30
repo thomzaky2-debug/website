@@ -30,7 +30,7 @@ public class CatalogViewModel
     public int TotalPages { get; set; }
 }
 public record ProductDetailsViewModel(ProductCard Product, string ShortDescription, string FullDescription, IReadOnlyList<ProductCard> Related, string[]? Gallery = null, string[]? Sizes = null, string[]? Colors = null, string CategorySlug = "", int ReturnDays = 14, IReadOnlyList<ShippingMethod>? Shipping = null);
-public record CartLine(ProductCard Product, int Quantity, string Key = "", string? Size = null, string? Color = null) { public decimal Total => Product.Price * Quantity; }
+public record CartLine(ProductCard Product, int Quantity, string Key = "", string? Size = null, string? Color = null, decimal DiscountPerUnit = 0m) { public decimal Total => Product.Price * Quantity; }
 public class CartViewModel
 {
     public IReadOnlyList<CartLine> Lines { get; set; } = [];
