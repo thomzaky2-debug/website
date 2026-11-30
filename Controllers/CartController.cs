@@ -37,8 +37,8 @@ public class CartController(CartService cart, ApplicationDbContext db, CheckoutS
         if (Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase)) {
             var view = await cart.ViewAsync();
             var error = TempData["Error"] as string;
-            return Json(new { total=view.TotalAfterDiscount, subtotal=view.Total, discount=view.OrderDiscount, count=view.Lines.Sum(l=>l.Quantity), error=error is null ? null : localizer[error].Value,
-                lines=view.Lines.Select(l=>new {key=l.Key,quantity=l.Quantity,total=l.Total,unitPrice=l.Product.Price}) });
+            return Json(new { total=view.TotalAfterDiscount, subtotal=view.Total, listTotal=view.ListTotal, customerDiscount=view.CustomerDiscount, discount=view.OrderDiscount, count=view.Lines.Sum(l=>l.Quantity), error=error is null ? null : localizer[error].Value,
+                lines=view.Lines.Select(l=>new {key=l.Key,quantity=l.Quantity,total=l.Total,unitPrice=l.Product.Price,discountPerUnit=l.DiscountPerUnit}) });
         }
         return RedirectToAction(nameof(Index));
     }

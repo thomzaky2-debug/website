@@ -153,7 +153,11 @@
     <div class="order-total-row order-head-row"><span>@Localizer["Summary_Product"]</span><span class="order-qty">@Localizer["Summary_Qty"]</span><span class="order-price-head">@Localizer["Label_Price"]</span></div>
     @foreach (var line in Model.Cart.Lines)
     {
-        <div class="order-total-row order-item-row"><span>@line.Product.Name <small><bdi>@line.Size @line.Color</bdi></small>@if(line.DiscountPerUnit>0){<small class="customer-discount-note">@Localizer["Customer_Discount_Note"] <bdi>@line.DiscountPerUnit.ToString("N2") EGP</bdi></small>}</span><span class="order-qty"><bdi>@line.Quantity</bdi></span><strong class="order-amount"><bdi>@Money(line.Total) EGP</bdi></strong></div>
+        <div class="order-total-row order-item-row"><span>@line.Product.Name <small><bdi>@line.Size @line.Color</bdi></small>@if(line.DiscountPerUnit>0){<small class="customer-discount-note">@Localizer["Customer_Discount_Note"] <bdi>−@line.DiscountPerUnit.ToString("N2") EGP</bdi></small>}</span><span class="order-qty"><bdi>@line.Quantity</bdi></span><strong class="order-amount"><bdi>@Money(line.ListTotal) EGP</bdi></strong></div>
+    }
+    @if (Model.Cart.CustomerDiscount > 0)
+    {
+        <div class="order-total-row order-discount-row"><span>@Localizer["Customer_Discount_Line"]</span><strong class="order-amount"><bdi>−@Money(Model.Cart.CustomerDiscount) EGP</bdi></strong></div>
     }
     @if (Model.Cart.OrderDiscount > 0)
     {

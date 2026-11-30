@@ -92,7 +92,7 @@
                                 <span class="admin-meta-pill">×@item.Quantity</span>
                             </div>
                         </div>
-                        <strong class="admin-item-price" dir="ltr">@((item.UnitPrice * item.Quantity).ToString("N2")) EGP</strong>
+                        <strong class="admin-item-price" dir="ltr">@((item.UnitPrice * item.Quantity).ToString("N2")) EGP</strong>@if(item.CustomerDiscountPerUnit>0){<small class="customer-discount-note" dir="ltr">@(((item.UnitPrice+item.CustomerDiscountPerUnit)*item.Quantity).ToString("N2")) − @((item.CustomerDiscountPerUnit*item.Quantity).ToString("N2")) EGP (@Localizer["Customer_Discount_Title"])</small>}
                     </div>
                 }
             </div>

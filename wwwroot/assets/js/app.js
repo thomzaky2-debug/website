@@ -241,6 +241,8 @@ if(quantityForms.length){
      const subEl=document.querySelector('#cart-subtotal'),disEl=document.querySelector('#cart-discount');
      if(subEl)subEl.textContent=money.format(Number(cart.subtotal||0))+' EGP';
      if(disEl)disEl.textContent='−'+money.format(Number(cart.discount||0))+' EGP';}
+    const cdOn=Number(cart.customerDiscount||0)>0;
+    for(const [rid,eid,val,sign] of [['#cart-list-row','#cart-list-total',cart.listTotal,''],['#cart-custdisc-row','#cart-custdisc',cart.customerDiscount,'−']]){const r=document.querySelector(rid),e=document.querySelector(eid);if(r&&e){r.hidden=!cdOn;e.textContent=sign+money.format(Number(val||0))+' EGP';}}
     document.querySelector('#cart-item-count').textContent=cart.count;
     document.querySelectorAll('.cart-count').forEach(node=>node.textContent=cart.count);
     if (cart.error) showToast(cart.error, 'error');

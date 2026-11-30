@@ -30,11 +30,13 @@ public class CatalogViewModel
     public int TotalPages { get; set; }
 }
 public record ProductDetailsViewModel(ProductCard Product, string ShortDescription, string FullDescription, IReadOnlyList<ProductCard> Related, string[]? Gallery = null, string[]? Sizes = null, string[]? Colors = null, string CategorySlug = "", int ReturnDays = 14, IReadOnlyList<ShippingMethod>? Shipping = null);
-public record CartLine(ProductCard Product, int Quantity, string Key = "", string? Size = null, string? Color = null, decimal DiscountPerUnit = 0m) { public decimal Total => Product.Price * Quantity; }
+public record CartLine(ProductCard Product, int Quantity, string Key = "", string? Size = null, string? Color = null, decimal DiscountPerUnit = 0m) { public decimal ListTotal => Product.Price * Quantity; public decimal Total => (Product.Price - DiscountPerUnit) * Quantity; }
 public class CartViewModel
 {
     public IReadOnlyList<CartLine> Lines { get; set; } = [];
     public decimal Total => Lines.Sum(x => x.Total);
+    public decimal ListTotal => Lines.Sum(x => x.ListTotal);
+    public decimal CustomerDiscount => ListTotal - Total;
     public decimal OrderDiscount => OfferPricing.OrderDiscount(Total, OfferContext.Live).Amount;
     public string? OrderDiscountLabel { get { var o = OfferPricing.OrderDiscount(Total, OfferContext.Live).Offer; return o is null ? null : (CatalogService.Language == "ar" ? o.TitleAr : o.TitleEn); } }
     public decimal TotalAfterDiscount => Total - OrderDiscount;

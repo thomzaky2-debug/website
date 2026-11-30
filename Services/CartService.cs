@@ -27,9 +27,7 @@ public class CartService(IHttpContextAccessor accessor, CatalogService catalog, 
         return new CartViewModel { Lines = cart.Values.Where(x => products.Any(p => p.Id == x.ProductId)).Select(x => {
             var card = CatalogService.Card(products.Single(p => p.Id == x.ProductId));
             var unit = CustomerDiscountService.Apply(card.Price, customerDiscount);
-            return unit < card.Price
-                ? new CartLine(card with { Price = unit, OldPrice = card.Price }, x.Quantity, x.Key, x.Size, x.Color, card.Price - unit)
-                : new CartLine(card, x.Quantity, x.Key, x.Size, x.Color);
+            return new CartLine(card, x.Quantity, x.Key, x.Size, x.Color, card.Price - unit);
         }).ToList() };
     }
 }

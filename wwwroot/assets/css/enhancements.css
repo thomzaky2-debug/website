@@ -5447,3 +5447,4 @@ body .offers-strip-more{direction:ltr;unicode-bidi:isolate;font-size:.8rem;backg
 .customer-discount-note{display:block;color:var(--success,#1a7f4b);font-weight:600;margin-top:.2rem}
 .customer-discount-panel{margin-block:1rem}
 .customer-discount-panel input[name=amount]{max-width:12rem}
+.order-total-row[hidden]{display:none}

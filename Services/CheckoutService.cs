@@ -65,7 +65,8 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.StockQuantity, x => x.StockQuantity - quantity));
             if (changed != 1) throw new CheckoutException("Error_StockChanged");
             var selling = OfferPricing.Selling(p.Price, p.PriceIsContentManagerBase, markupPercent);
-            order.Items.Add(new OrderItem { SelectedSize = selection.Size, SelectedColor = selection.Color, ProductName = CatalogService.Name(p), ProductId = id, Quantity = quantity, UnitPrice = CustomerDiscountService.Apply(OfferPricing.Best(p.Id, p.CategoryId, selling, liveOffers)?.Price ?? selling, customerDiscount) });
+            var unitList = OfferPricing.Best(p.Id, p.CategoryId, selling, liveOffers)?.Price ?? selling; var unitNet = CustomerDiscountService.Apply(unitList, customerDiscount);
+            order.Items.Add(new OrderItem { SelectedSize = selection.Size, SelectedColor = selection.Color, ProductName = CatalogService.Name(p), ProductId = id, Quantity = quantity, UnitPrice = unitNet, CustomerDiscountPerUnit = unitList - unitNet });
         }
         var itemsTotal = order.Items.Sum(x => x.Quantity * x.UnitPrice);
         // The shipping company sets the delivery fee; it is never added to the products total.

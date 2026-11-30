@@ -97,6 +97,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             b.Entity<Order>().Property(x => x.DetectedAmountEgp).HasConversion<double>();
             b.Entity<WalletTransaction>().Property(x => x.Amount).HasConversion<double>();
             b.Entity<OrderItem>().Property(x => x.UnitPrice).HasConversion<double>();
+            b.Entity<OrderItem>().Property(x => x.CustomerDiscountPerUnit).HasConversion<double>();
             b.Entity<Offer>().Property(x => x.Value).HasConversion<double>();
             b.Entity<Offer>().Property(x => x.MinSubtotal).HasConversion<double>();
         }
@@ -119,6 +120,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         b.Entity<Order>().HasIndex(x => x.CreatedAt);
         b.Entity<Order>().Property(x => x.TotalAmount).HasPrecision(18, 2);
         b.Entity<OrderItem>().Property(x => x.UnitPrice).HasPrecision(18, 2);
+        b.Entity<OrderItem>().Property(x => x.CustomerDiscountPerUnit).HasPrecision(18, 2).HasDefaultValue(0m);
         b.Entity<OrderItem>().HasOne(x => x.Product).WithMany().OnDelete(DeleteBehavior.SetNull);
         b.Entity<AuditLog>().HasIndex(x => x.Timestamp);
         b.Entity<CategoryTranslation>().ToTable(t => t.HasCheckConstraint("CK_CategoryTranslation_Language", "[LanguageCode] IN ('en','ar')"));

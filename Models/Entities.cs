@@ -108,6 +108,8 @@ public class OrderItem
     [Required, MaxLength(250)] public string ProductName { get; set; } = "";
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
+    /// <summary>Per-unit amount the admin-set customer discount took off. UnitPrice is already net of it; list price = UnitPrice + this. 0 for old orders.</summary>
+    public decimal CustomerDiscountPerUnit { get; set; }
 }
 public class AuditLog
 {
