@@ -18,7 +18,7 @@
 </section>
 <section class="panel offer-section">
 <h2>@Localizer["Offer_Sec_Discount"]</h2>
-<label>@Localizer["Offer_Type"]<select asp-for="Kind" data-offer-kind><option value="Percent">@Localizer["Offer_Kind_Percent"]</option><option value="Fixed">@Localizer["Offer_Kind_Fixed"]</option><option value="FreeDelivery">@Localizer["Offer_Kind_FreeDelivery"]</option><option value="OrderPercent">@Localizer["Offer_Kind_OrderPercent"]</option><option value="OrderFixed">@Localizer["Offer_Kind_OrderFixed"]</option></select></label>
+<label>@Localizer["Offer_Type"]<select asp-for="Kind" data-offer-kind><option value="Percent">@Localizer["Offer_Kind_Percent"]</option><option value="Fixed">@Localizer["Offer_Kind_Fixed"]</option>@if(Model.Kind==OfferKinds.FreeDelivery){<option value="FreeDelivery">@Localizer["Offer_Kind_FreeDelivery"]</option>}<option value="OrderPercent">@Localizer["Offer_Kind_OrderPercent"]</option><option value="OrderFixed">@Localizer["Offer_Kind_OrderFixed"]</option></select></label>
 <p class="offer-hint" data-kinds="Percent">@Localizer["Offer_Hint_Percent"]</p>
 <p class="offer-hint" data-kinds="Fixed">@Localizer["Offer_Hint_Fixed"]</p>
 <p class="offer-hint" data-kinds="FreeDelivery">@Localizer["Offer_Hint_FreeDelivery"]</p>

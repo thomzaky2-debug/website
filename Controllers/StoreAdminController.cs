@@ -301,7 +301,6 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         return RedirectToAction(nameof(Order),new{id=email.OrderId});
     }
     async Task SettingsData() {
-        ViewData["Shipping"]=await db.ShippingMethods.AsNoTracking().OrderBy(s=>s.Id).ToListAsync();
         ViewData["GatewayReady"]=gateway.Ready;
         ViewData["GatewayOrigin"]=gatewayOptions.Value.ApiUrl;
         ViewData["PublicUrl"]=gatewayOptions.Value.PublicUrl;
@@ -340,8 +339,6 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
                 settings.ContactEmail=model.ContactEmail;settings.ContactPhone=model.ContactPhone;settings.AddressEn=model.AddressEn;settings.AddressAr=model.AddressAr;break;
             case "social":
                 settings.FacebookUrl=model.FacebookUrl;settings.WhatsAppUrl=model.WhatsAppUrl;break;
-            case "free-delivery":
-                settings.FreeDeliveryOfferEnabled=model.FreeDeliveryOfferEnabled;settings.FreeDeliveryOfferThreshold=model.FreeDeliveryOfferThreshold;settings.FreeDeliveryOfferLabelEn=model.FreeDeliveryOfferLabelEn;settings.FreeDeliveryOfferLabelAr=model.FreeDeliveryOfferLabelAr;break;
             case "delivery":
                 settings.DeliveryPolicyEn=model.DeliveryPolicyEn;settings.DeliveryPolicyAr=model.DeliveryPolicyAr;break;
             case "returns":
@@ -364,7 +361,6 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         {
             case "contact": settings.ContactEmail=posted.ContactEmail;settings.ContactPhone=posted.ContactPhone;settings.AddressEn=posted.AddressEn;settings.AddressAr=posted.AddressAr;break;
             case "social": settings.FacebookUrl=posted.FacebookUrl;settings.WhatsAppUrl=posted.WhatsAppUrl;break;
-            case "free-delivery": settings.FreeDeliveryOfferEnabled=posted.FreeDeliveryOfferEnabled;settings.FreeDeliveryOfferThreshold=posted.FreeDeliveryOfferThreshold;settings.FreeDeliveryOfferLabelEn=posted.FreeDeliveryOfferLabelEn;settings.FreeDeliveryOfferLabelAr=posted.FreeDeliveryOfferLabelAr;break;
             case "delivery": settings.DeliveryPolicyEn=posted.DeliveryPolicyEn;settings.DeliveryPolicyAr=posted.DeliveryPolicyAr;break;
             case "returns": settings.ReturnDays=posted.ReturnDays;settings.CheckoutSessionLifetimeMinutes=posted.CheckoutSessionLifetimeMinutes;settings.ReturnsPolicyEn=posted.ReturnsPolicyEn;settings.ReturnsPolicyAr=posted.ReturnsPolicyAr;break;
             case "content-pricing": settings.ContentManagerMarkupPercent=posted.ContentManagerMarkupPercent;break;
@@ -420,14 +416,6 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         if(!string.IsNullOrEmpty(model.NewPassword))mail.EncryptedPassword=protection.CreateProtector("NileShop.SMTP.v1").Protect(model.NewPassword);
         await db.SaveChangesAsync();
         await audit.LogAsync("SMTP_SETTINGS","Store","Updated mail delivery settings");TempData["Success"]="Admin_Saved";return RedirectToAction(nameof(Settings),new{anchor="email"});
-    }
-    [HttpPost,ValidateAntiForgeryToken]
-    public async Task<IActionResult> Shipping(ShippingMethod model)
-    {
-        if(!ModelState.IsValid||model.MaxDays<model.MinDays||decimal.Round(model.Fee,2)!=model.Fee)return BadRequest();
-        if(model.Id==0)db.ShippingMethods.Add(model);
-        else {var shipping=await db.ShippingMethods.FindAsync(model.Id);if(shipping is null)return NotFound();db.Entry(shipping).CurrentValues.SetValues(model);}
-        await audit.LogAsync("SHIPPING_SETTINGS","Shipping",$"Method {model.Id}");return RedirectToAction(nameof(Settings));
     }
     async Task<ReportViewModel> Report(DateTime? from,DateTime? to)
     {
