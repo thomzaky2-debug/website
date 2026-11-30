@@ -48,10 +48,6 @@ public class CheckoutViewModel : IValidatableObject
     public bool UseWallet { get; set; }
     public int ShippingMethodId { get; set; }
     public IReadOnlyList<ShippingMethod> ShippingMethods { get; set; } = [];
-    public bool FreeDeliveryOfferEnabled { get; set; }
-    public decimal FreeDeliveryOfferThreshold { get; set; }
-    public string? FreeDeliveryOfferLabel { get; set; }
-    public bool IsFreeDeliveryQualified => FreeDeliveryOfferEnabled && Cart.Total >= FreeDeliveryOfferThreshold;
     public decimal StandardShippingFee => ShippingMethods.FirstOrDefault(s => s.Id == ShippingMethodId)?.Fee ?? 0;
     public decimal ShippingFee => 0m; // Fee is set by the shipping company: checkout never adds it to the products total.
     public decimal TotalWithShipping => Cart.TotalAfterDiscount + ShippingFee;
