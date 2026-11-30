@@ -86,7 +86,7 @@ try:
  mode='failure';check(req('/payment/pay',form)[0]==302,'unknown gateway outcome returns recoverable payment page')
  check(json.loads(requests[-1][1])['senderHandle']=='ahmed.mohammed@instapay','NilePay receives complete senderHandle')
  gateway_payload=json.loads(requests[0][1]);check(gateway_payload['productCategory']=='Retail products' and gateway_payload['note'].startswith('Order #NILE-'),'NilePay receives store and order context')
- check(gateway_payload['items'][0]['category']=='Shoes' and gateway_payload['items'][-1]['category']=='Delivery' and gateway_payload['items'][-1]['unitPrice']==50,'NilePay receives category and explicit delivery charge')
+ check(gateway_payload['items'][0]['category']=='Shoes' and all(i['category']!='Delivery' for i in gateway_payload['items']),'NilePay receives category and no delivery charge (delivery is free)')
  check(sum(item['quantity']*item['unitPrice'] for item in gateway_payload['items'])==gateway_payload['amountEgp'],'NilePay itemized total matches order amount')
  # Exact create count: 2 from checkout (initial + 1 bounded retry on 503) + 2 from /payment/pay (initial + 1 bounded retry on 503) = 4
  check(len(sessions)==1 and len(requests)==4 and all(r==requests[0] for r in requests),'bounded retry reuses exact durable request and key')
