@@ -135,6 +135,6 @@ public class LandingViewModel
 }
 
 public record AdminCategorySummary(Category Category, int ProductCount);
-public record AdminProductsViewModel(IReadOnlyList<Product> Products, int Page, int TotalPages, IReadOnlyList<AdminCategorySummary> Categories, int? CategoryId);
+public record AdminProductsViewModel(IReadOnlyList<Product> Products, int Page, int TotalPages, IReadOnlyList<AdminCategorySummary> Categories, int? CategoryId, int ReviewCount = 0, bool Review = false);
 public record AdminCategoriesViewModel(IReadOnlyList<Category> Categories);
 public record AdminAuditViewModel(IReadOnlyList<AuditLog> Logs, string? Search, int Page, int TotalPages);

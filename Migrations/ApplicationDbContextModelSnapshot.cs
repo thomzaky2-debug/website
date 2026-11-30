@@ -1021,6 +1021,9 @@ namespace NileShop.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
+                    b.Property<bool>("NeedsReview")
+                        .HasColumnType("bit");
+
                     b.Property<decimal?>("OldPrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");

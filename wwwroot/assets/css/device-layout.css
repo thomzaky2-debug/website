@@ -220,3 +220,9 @@ button.is-armed { background: #b3261e !important; border-color: #b3261e !importa
 .dark-mode .confirm-hint { color: #ff8a80; }
 form[data-armed="1"] { display: flex; flex-wrap: wrap; flex: 1 1 100%; align-items: center; gap: 6px; }
 form[data-armed="1"] .confirm-hint { order: 2; width: 100%; flex-basis: 100%; }
+
+/* Content-editor review queue in the admin products list */
+.review-pill { background: rgba(245, 158, 11, 0.18); color: #b45309; border-color: rgba(245, 158, 11, 0.4); }
+.review-pill[class] { display: inline-flex; margin-block-start: 4px; }
+.admin-product-category.review-group { border-inline-start: 4px solid #f59e0b; padding-inline-start: 10px; }
+.admin-category-filters a.review-filter span { background: rgba(245, 158, 11, 0.25); }

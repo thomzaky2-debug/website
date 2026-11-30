@@ -123,4 +123,8 @@
   <data name="View_Mode" xml:space="preserve"><value>طريقة العرض</value></data>
   <data name="View_Grid" xml:space="preserve"><value>شبكة</value></data>
   <data name="View_List" xml:space="preserve"><value>قائمة</value></data>
+  <data name="Review_Needs" xml:space="preserve"><value>تحتاج مراجعة</value></data>
+  <data name="Review_Mark" xml:space="preserve"><value>تمت المراجعة</value></data>
+  <data name="Review_Pending_Badge" xml:space="preserve"><value>في انتظار المراجعة</value></data>
+  <data name="Review_Section_Help" xml:space="preserve"><value>منتجات أضافها أو عدّلها محررو المحتوى وبانتظار مراجعتك. بتفضل ظاهرة هنا فوق لحد ما تراجعها.</value></data>
 </root>
