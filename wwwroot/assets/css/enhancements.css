@@ -4296,7 +4296,9 @@ html.dark-mode .copy-input-group code {
   }
 }
 
-/* Free shipping notice */
+/* Shipping notice (fee set by the shipping company) */
+.checkout-page .checkout-summary .order-total-row.shipping-note-row > span:first-child { grid-column: 1 / -1; font-size: .9rem; line-height: 1.5; }
+.checkout-page .checkout-summary .order-total-row.shipping-note-row > span strong { display: inline; grid-column: auto; padding: 0; }
 .checkout-shipping-notice {
   margin-block-start: 14px;
   display: flex;

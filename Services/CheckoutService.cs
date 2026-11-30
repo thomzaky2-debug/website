@@ -69,7 +69,7 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
             order.Items.Add(new OrderItem { SelectedSize = selection.Size, SelectedColor = selection.Color, ProductName = CatalogService.Name(p), ProductId = id, Quantity = quantity, UnitPrice = OfferPricing.Best(p.Id, p.CategoryId, selling, liveOffers)?.Price ?? selling });
         }
         var itemsTotal = order.Items.Sum(x => x.Quantity * x.UnitPrice);
-        // Delivery is free for every order: no shipping fee is ever added to the products total.
+        // The shipping company sets the delivery fee; it is never added to the products total.
         var orderDiscount = OfferPricing.OrderDiscount(itemsTotal, liveOffers);
         order.DiscountAmount = orderDiscount.Amount; order.DiscountLabel = orderDiscount.Offer?.TitleEn;
         order.TotalAmount = itemsTotal - order.DiscountAmount + order.ShippingFee;
