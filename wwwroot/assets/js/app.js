@@ -57,25 +57,12 @@ document.querySelectorAll('[data-confirm]').forEach(f=>f.addEventListener('submi
  setTimeout(()=>{if(f.dataset.armed!=='1')return;f.dataset.armed='0';btn.textContent=original;btn.classList.remove('is-armed');hint.remove();},5000);
 }, { signal: lifecycle.signal }));
 
-const shipping=document.querySelector('#shipping-method');
 const useWalletToggle=document.querySelector('#use-wallet');
 function updateShipping(){
- if(!shipping)return;
  const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
- const isFreeQualified = document.querySelector('.checkout-summary[data-free-delivery-qualified="true"]') !== null;
- const originalFee = Number(shipping.selectedOptions[0]?.dataset.fee||0);
- const fee = isFreeQualified ? 0 : originalFee;
  const totalEl=document.querySelector('#checkout-total');
- const feeEl=document.querySelector('#shipping-fee');
- const origFeeEl=document.querySelector('#shipping-orig-fee');
- const metaFeeEl=document.querySelector('#shipping-meta-fee');
- const metaDaysEl=document.querySelector('#shipping-meta-days');
- if(feeEl)feeEl.textContent=fmt(fee);
- if(origFeeEl)origFeeEl.textContent=fmt(originalFee);
- if(metaFeeEl)metaFeeEl.textContent=fmt(originalFee);
- if(metaDaysEl&&shipping.selectedOptions[0])metaDaysEl.textContent=shipping.selectedOptions[0].dataset.days||'';
  if(!totalEl)return;
- const grand=Number(totalEl.dataset.subtotal||0)+fee;
+ const grand=Number(totalEl.dataset.subtotal||0);
  totalEl.textContent=fmt(grand);
  const walletBox=document.querySelector('[data-wallet-box]');
  if(!walletBox)return;
@@ -102,7 +89,6 @@ function updateShipping(){
   submitBtn.textContent=fullCovered?submitBtn.dataset.labelWallet:submitBtn.dataset.labelNilepay;
  }
 }
-shipping?.addEventListener('change',updateShipping, { signal: lifecycle.signal });
 useWalletToggle?.addEventListener('change',updateShipping, { signal: lifecycle.signal });
 updateShipping();
 const timerWrap = document.querySelector('#sessionTimerWrap');

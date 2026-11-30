@@ -45,12 +45,10 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
             var ipCount = await db.AuditLogs.AsNoTracking().CountAsync(a => a.Action == "ORDER_PLACED" && a.IpAddress == clientIp && a.Timestamp >= recentCutoff);
             if (ipCount >= maxPerIp) throw new CheckoutException("Checkout_TooManyUnpaid");
         }
-        var shipping = await db.ShippingMethods.AsNoTracking().SingleOrDefaultAsync(s => s.Id == customer.ShippingMethodId && s.IsActive);
-        if (shipping is null && await db.ShippingMethods.AnyAsync()) throw new CheckoutException("Shipping_Choose");
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var order = new Order {
             CustomerUserId = customer.CustomerUserId,
-            ShippingFee = shipping?.Fee ?? 0, ShippingMethodName = shipping?.NameEn, DeliveryMinDays = shipping?.MinDays ?? 0, DeliveryMaxDays = shipping?.MaxDays ?? 0,
+            ShippingFee = 0m, // No delivery area: the customer's typed address is all that is used. Old orders keep their stored area and days.
             OrderNumber = $"NILE-{CairoTime.Now:yyyyMMdd}-{Convert.ToHexString(RandomNumberGenerator.GetBytes(6))}",
             CheckoutToken = customer.CheckoutToken, InstaPaySenderHandle = senderHandle, CustomerName = customer.CustomerName.Trim(),
             CustomerEmail = customer.CustomerEmail.Trim(), CustomerPhone = customer.CustomerPhone.Trim(), ShippingAddress = customer.ShippingAddress.Trim()
@@ -69,9 +67,7 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
             order.Items.Add(new OrderItem { SelectedSize = selection.Size, SelectedColor = selection.Color, ProductName = CatalogService.Name(p), ProductId = id, Quantity = quantity, UnitPrice = OfferPricing.Best(p.Id, p.CategoryId, selling, liveOffers)?.Price ?? selling });
         }
         var itemsTotal = order.Items.Sum(x => x.Quantity * x.UnitPrice);
-        var freeDelivery = OfferPricing.FreeDelivery(storeSettings?.FreeDeliveryOfferEnabled == true, storeSettings?.FreeDeliveryOfferThreshold ?? 0m, liveOffers);
-        var qualifiesForFreeDelivery = freeDelivery.Enabled && itemsTotal >= freeDelivery.Threshold;
-        order.ShippingFee = qualifiesForFreeDelivery ? 0m : (shipping?.Fee ?? 0);
+        // The shipping company sets the delivery fee; it is never added to the products total.
         var orderDiscount = OfferPricing.OrderDiscount(itemsTotal, liveOffers);
         order.DiscountAmount = orderDiscount.Amount; order.DiscountLabel = orderDiscount.Offer?.TitleEn;
         order.TotalAmount = itemsTotal - order.DiscountAmount + order.ShippingFee;

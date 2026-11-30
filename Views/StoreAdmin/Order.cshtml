@@ -56,10 +56,10 @@
                     <small>@Localizer["InstaPay_Username"]</small>
                     <strong dir="ltr">@(string.IsNullOrWhiteSpace(Model.InstaPaySenderHandle) ? "—" : Model.InstaPaySenderHandle)</strong>
                 </div>
-                <div class="admin-fact-tile">
+                @if(!string.IsNullOrWhiteSpace(Model.ShippingMethodName)){<div class="admin-fact-tile">
                     <small>@Localizer["Shipping_Area"]</small>
                     <strong>@Model.ShippingMethodName</strong>
-                </div>
+                </div>}
                 <div class="admin-fact-tile">
                     <small>@Localizer["ShippingAddress"]</small>
                     <strong>@Model.ShippingAddress</strong>

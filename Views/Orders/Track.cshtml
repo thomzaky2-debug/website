@@ -96,8 +96,8 @@
                     <div class="track-data-row"><span>@Localizer["CustomerEmail"]</span><strong>@Model.CustomerEmail</strong></div>
                 }
                 <div class="track-data-row"><span>@Localizer["Delivery_Address"]</span><strong>@Model.ShippingAddress</strong></div>
-                <div class="track-data-row"><span>@Localizer["Shipping_Area"]</span><strong>@Model.ShippingMethodName</strong></div>
-                <div class="track-data-row"><span>@Localizer["Business_Days"]</span><strong>@Model.DeliveryMinDays–@Model.DeliveryMaxDays</strong></div>
+                @if(!string.IsNullOrWhiteSpace(Model.ShippingMethodName)){<div class="track-data-row"><span>@Localizer["Shipping_Area"]</span><strong>@Model.ShippingMethodName</strong></div>}
+                @if(Model.DeliveryMaxDays>0){<div class="track-data-row"><span>@Localizer["Business_Days"]</span><strong>@Model.DeliveryMinDays–@Model.DeliveryMaxDays</strong></div>}
                 @if(!string.IsNullOrEmpty(Model.TrackingNumber)){
                     <div class="track-data-row"><span>@Localizer["Carrier"]</span><strong>@Model.Carrier</strong></div>
                     <div class="track-data-row"><span>@Localizer["Tracking_Number"]</span><strong dir="ltr">@Model.TrackingNumber</strong></div>
@@ -117,7 +117,7 @@
             <div class="track-data-list">
                 <div class="track-data-row"><span>@Localizer["Subtotal"]</span><strong>@((Model.TotalAmount - Model.ShippingFee + Model.DiscountAmount).ToString("N2")) EGP</strong></div>
 @if(Model.DiscountAmount>0){<div class="track-data-row"><span>@Localizer["Order_Discount"]</span><strong dir="ltr">−@Model.DiscountAmount.ToString("N2") EGP</strong></div>}
-                <div class="track-data-row"><span>@Localizer["Shipping_Fee"]</span><strong>@Model.ShippingFee.ToString("N2") EGP</strong></div>
+                @if(Model.ShippingFee>0){<div class="track-data-row"><span>@Localizer["Shipping_Fee"]</span><strong>@Model.ShippingFee.ToString("N2") EGP</strong></div>}
                 @if(Model.WalletAmountUsed > 0){
                     <div class="track-data-row" style="color: #10b981;"><span>@Localizer["Wallet_Credit_Applied"]</span><strong>−@Model.WalletAmountUsed.ToString("N2") EGP</strong></div>
                     <div class="track-data-row"><span>@Localizer["Remaining_To_Pay"]</span><strong>@Model.PayableAmount.ToString("N2") EGP</strong></div>
