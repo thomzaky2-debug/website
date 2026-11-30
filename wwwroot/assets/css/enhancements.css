@@ -5448,3 +5448,8 @@ body .offers-strip-more{direction:ltr;unicode-bidi:isolate;font-size:.8rem;backg
 .customer-discount-panel{margin-block:1rem}
 .customer-discount-panel input[name=amount]{max-width:12rem}
 .order-total-row[hidden]{display:none}
+
+/* Store settings tabs: one section shown at a time */
+.settings-page .settings-nav a.is-active{background:var(--surface,#e6f3f2);color:var(--teal,#087d81)}
+.settings-page [hidden]{display:none !important}
+@media(max-width:720px){.settings-page .settings-nav{position:static;overflow-x:auto;-webkit-overflow-scrolling:touch}.settings-page .settings-nav a{white-space:nowrap}}
