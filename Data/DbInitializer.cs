@@ -33,11 +33,11 @@ public static class DbInitializer
             DeliveryPolicyEn = """
                 Order Processing & Confirmation
                 • Orders are processed after payment confirmation is received.
-                • Delivery timeframes are counted in business days (Sunday–Thursday, excluding Egyptian public holidays).
+                • Delivery runs all week, every day, including weekends. Days are counted as regular days, not only business days.
 
-                Delivery Areas & Timeframes
-                {{DELIVERY_AREAS}}
-                • Exact shipping fees are calculated and displayed clearly before checkout.
+                Shipping & Delivery Fee
+                • Delivery is handled by our shipping company.
+                • The shipping fee is set by the shipping company and is not included in your order total. We will tell you the fee when your order ships.
 
                 Order Tracking & Receiving Your Order
                 • Once your order is dispatched, your private tracking link and account order page are updated with the delivery company and tracking number.
@@ -50,11 +50,11 @@ public static class DbInitializer
             DeliveryPolicyAr = """
                 تجهيز الطلب وتأكيد الدفع
                 • يبدأ تجهيز وشحن الطلب بعد تأكيد الدفع.
-                • تُحتسب مدد التوصيل بأيام العمل الرسمية (من الأحد إلى الخميس، باستثناء العطلات الرسمية في مصر).
+                • التوصيل بيتم على مدار الأسبوع، كل يوم بما فيه الإجازات الأسبوعية. الأيام بتتحسب أيام عادية مش أيام العمل بس.
 
-                مناطق ومدة التوصيل
-                {{DELIVERY_AREAS}}
-                • تظهر رسوم التوصيل النهائية بوضوح قبل إتمام الطلب.
+                الشحن ورسوم التوصيل
+                • التوصيل بتتولاه شركة الشحن.
+                • رسوم الشحن بتحددها شركة الشحن ومش داخلة في إجمالي الطلب. هنبلغك بالرسوم لما طلبك يتشحن.
 
                 تتبع الطلب واستلامه
                 • فور شحن الطلب، يتم تحديث رابط التتبع الخاص بك وصفحة «طلباتي» باسم شركة الشحن ورقم التتبع.
