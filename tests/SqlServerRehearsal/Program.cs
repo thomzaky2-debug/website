@@ -201,6 +201,7 @@ sealed class PreMigrationSeedContext(DbContextOptions<ApplicationDbContext> opti
         base.OnModelCreating(b);
         b.Entity<Order>().Ignore(o => o.DiscountAmount).Ignore(o => o.DiscountLabel);
         b.Entity<Product>().Ignore(p => p.PriceIsContentManagerBase);
+        b.Entity<Product>().Ignore(p => p.NeedsReview);
         b.Entity<StoreSettings>().Ignore(s => s.ContentManagerMarkupPercent);
     }
 }

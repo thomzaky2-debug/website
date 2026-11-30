@@ -28,21 +28,25 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         });
     }
     [HttpGet]
-    public async Task<IActionResult> Products(int page = 1, int? categoryId = null)
+    public async Task<IActionResult> Products(int page = 1, int? categoryId = null, bool review = false)
     {
         page = Math.Clamp(page, 1, 100000);
         var categories = await db.Categories.AsNoTracking().Include(c => c.Translations).OrderBy(c => c.Id).ToListAsync();
         if (categoryId.HasValue && !categories.Any(c => c.Id == categoryId)) return NotFound();
         var counts = await db.Products.GroupBy(p => p.CategoryId)
             .Select(group => new { CategoryId = group.Key, Count = group.Count() }).ToDictionaryAsync(group => group.CategoryId, group => group.Count);
-        var query = db.Products.AsNoTracking().Where(p => !categoryId.HasValue || p.CategoryId == categoryId);
+        var isAdmin = User.IsAdmin();
+        review = review && isAdmin;
+        var reviewCount = isAdmin ? await db.Products.CountAsync(p => p.NeedsReview) : 0;
+        var query = db.Products.AsNoTracking().Where(p => (!categoryId.HasValue || p.CategoryId == categoryId) && (!review || p.NeedsReview));
         var count = await query.CountAsync();
         page = Math.Min(page, Math.Max(1, (int)Math.Ceiling(count / 50d)));
         var products = await query.Include(p => p.Translations).Include(p => p.Category).ThenInclude(c => c.Translations)
-            .OrderBy(p => p.CategoryId).ThenBy(p => p.Id).Skip((page - 1) * 50).Take(50).ToListAsync();
+            .OrderBy(p => isAdmin && p.NeedsReview ? 0 : 1).ThenBy(p => isAdmin && p.NeedsReview ? 0 : p.CategoryId).ThenBy(p => isAdmin && p.NeedsReview ? -p.Id : p.Id)
+            .Skip((page - 1) * 50).Take(50).ToListAsync();
         ViewData["CmMarkupPercent"] = await ContentManagerMarkupPercentAsync();
         return View(new AdminProductsViewModel(products, page, (int)Math.Ceiling(count / 50d),
-            categories.Select(category => new AdminCategorySummary(category, counts.GetValueOrDefault(category.Id))).ToList(), categoryId));
+            categories.Select(category => new AdminCategorySummary(category, counts.GetValueOrDefault(category.Id))).ToList(), categoryId, reviewCount, review));
     }
     [HttpGet, Authorize(Roles = StaffRoles.Admin)]
     public async Task<IActionResult> Categories() => View(new AdminCategoriesViewModel(
@@ -117,6 +121,8 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         p.Slug = m.Slug; p.Price = m.Price; p.OldPrice = m.OldPrice; p.ImageUrl = m.ImageUrl; p.CategoryId = m.CategoryId; p.IsActive = m.IsActive; p.IsFeatured = m.IsFeatured;
         // Who sets the price owns its meaning: a content manager's price is a base the store markup rides on; an admin's price is final.
         // A content manager who leaves an admin-set price unchanged does not pull it under the markup.
+        // Anything a content manager saves waits for an admin review; an admin saving the product counts as the review.
+        p.NeedsReview = !User.IsAdmin();
         if (!edit) p.PriceIsContentManagerBase = !User.IsAdmin();
         else if (User.IsAdmin()) p.PriceIsContentManagerBase = false;
         else if (m.Price != oldPrice) p.PriceIsContentManagerBase = true;
@@ -143,6 +149,16 @@ public class AdminController(ApplicationDbContext db, AuditService audit, Catalo
         await tx.CommitAsync(); TempData["Success"] = "Admin_Saved";
         if (Request.Headers["X-NileShop-Async"] == "true") return RedirectToAction(nameof(EditProduct), new { id = p.Id });
         return RedirectToAction(nameof(Products));
+    }
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = StaffRoles.Admin)]
+    public async Task<IActionResult> ApproveProduct(int id, int page = 1, int? categoryId = null, bool review = false)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var changed = await db.Products.Where(p => p.Id == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.NeedsReview, false));
+        if (changed == 0) return NotFound();
+        await audit.LogAsync("PRODUCT_REVIEWED", "Product", $"Product {id}; marked reviewed");
+        await tx.CommitAsync();
+        return RedirectToAction(nameof(Products), new { page = Math.Clamp(page, 1, 100000), categoryId, review });
     }
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> SetProductVisibility(int id, bool hidden, int page = 1, int? categoryId = null)

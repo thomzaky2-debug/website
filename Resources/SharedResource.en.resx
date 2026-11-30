@@ -125,4 +125,8 @@
   <data name="View_List" xml:space="preserve"><value>List</value></data>
   <data name="Shipping_Notice" xml:space="preserve"><value>Your items will be shipped to your address. The shipping fee is set by the shipping company and is not included in the products total. We'll notify you on WhatsApp or by email as soon as they ship.</value></data>
   <data name="Shipping_By_Carrier" xml:space="preserve"><value>Set by the shipping company</value></data>
+  <data name="Review_Needs" xml:space="preserve"><value>Needs review</value></data>
+  <data name="Review_Mark" xml:space="preserve"><value>Mark as reviewed</value></data>
+  <data name="Review_Pending_Badge" xml:space="preserve"><value>Awaiting review</value></data>
+  <data name="Review_Section_Help" xml:space="preserve"><value>Products added or edited by content editors that are waiting for your review. They stay at the top until you review them.</value></data>
 </root>
