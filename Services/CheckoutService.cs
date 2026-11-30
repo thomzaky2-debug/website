@@ -45,12 +45,10 @@ public class CheckoutService(ApplicationDbContext db, IConfiguration? config = n
             var ipCount = await db.AuditLogs.AsNoTracking().CountAsync(a => a.Action == "ORDER_PLACED" && a.IpAddress == clientIp && a.Timestamp >= recentCutoff);
             if (ipCount >= maxPerIp) throw new CheckoutException("Checkout_TooManyUnpaid");
         }
-        var shipping = await db.ShippingMethods.AsNoTracking().SingleOrDefaultAsync(s => s.Id == customer.ShippingMethodId && s.IsActive);
-        if (shipping is null && await db.ShippingMethods.AnyAsync()) throw new CheckoutException("Shipping_Choose");
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var order = new Order {
             CustomerUserId = customer.CustomerUserId,
-            ShippingFee = 0m, ShippingMethodName = shipping?.NameEn, DeliveryMinDays = shipping?.MinDays ?? 0, DeliveryMaxDays = shipping?.MaxDays ?? 0,
+            ShippingFee = 0m, // No delivery area: the customer's typed address is all that is used. Old orders keep their stored area and days.
             OrderNumber = $"NILE-{CairoTime.Now:yyyyMMdd}-{Convert.ToHexString(RandomNumberGenerator.GetBytes(6))}",
             CheckoutToken = customer.CheckoutToken, InstaPaySenderHandle = senderHandle, CustomerName = customer.CustomerName.Trim(),
             CustomerEmail = customer.CustomerEmail.Trim(), CustomerPhone = customer.CustomerPhone.Trim(), ShippingAddress = customer.ShippingAddress.Trim()

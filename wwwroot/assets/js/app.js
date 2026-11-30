@@ -57,14 +57,10 @@ document.querySelectorAll('[data-confirm]').forEach(f=>f.addEventListener('submi
  setTimeout(()=>{if(f.dataset.armed!=='1')return;f.dataset.armed='0';btn.textContent=original;btn.classList.remove('is-armed');hint.remove();},5000);
 }, { signal: lifecycle.signal }));
 
-const shipping=document.querySelector('#shipping-method');
 const useWalletToggle=document.querySelector('#use-wallet');
 function updateShipping(){
- if(!shipping)return;
  const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
  const totalEl=document.querySelector('#checkout-total');
- const metaDaysEl=document.querySelector('#shipping-meta-days');
- if(metaDaysEl&&shipping.selectedOptions[0])metaDaysEl.textContent=shipping.selectedOptions[0].dataset.days||'';
  if(!totalEl)return;
  const grand=Number(totalEl.dataset.subtotal||0);
  totalEl.textContent=fmt(grand);
@@ -93,7 +89,6 @@ function updateShipping(){
   submitBtn.textContent=fullCovered?submitBtn.dataset.labelWallet:submitBtn.dataset.labelNilepay;
  }
 }
-shipping?.addEventListener('change',updateShipping, { signal: lifecycle.signal });
 useWalletToggle?.addEventListener('change',updateShipping, { signal: lifecycle.signal });
 updateShipping();
 const timerWrap = document.querySelector('#sessionTimerWrap');

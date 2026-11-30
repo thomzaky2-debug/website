@@ -17,7 +17,7 @@
 <div class="section-head"><div><span class="eyebrow"><bdi>Chic &amp; Unique</bdi> · @Localizer["Nav_Cart"]</span><h1>@Localizer["Checkout"]</h1><p class="muted">@Localizer["Checkout_Intro"]</p></div><a class="action-link" asp-action="Index">← @Localizer["Nav_Cart"]</a></div>
 
 <div class="checkout-layout">
-<form asp-action="Checkout" method="post" class="panel checkout-form" id="checkout-order-form" novalidate data-msg-name="@Localizer["Err_Name"]" data-msg-phone="@Localizer["Err_Phone"]" data-msg-phone-invalid="@Localizer["Err_PhoneInvalid"]" data-msg-email="@Localizer["Err_Email"]" data-msg-email-invalid="@Localizer["Err_EmailInvalid"]" data-msg-shipping="@Localizer["Err_Shipping"]" data-msg-address="@Localizer["Err_Address"]" data-msg-instapay="@Localizer["InstaPay_Required"]" data-msg-instapay-invalid="@Localizer["InstaPay_Invalid"]">
+<form asp-action="Checkout" method="post" class="panel checkout-form" id="checkout-order-form" novalidate data-msg-name="@Localizer["Err_Name"]" data-msg-phone="@Localizer["Err_Phone"]" data-msg-phone-invalid="@Localizer["Err_PhoneInvalid"]" data-msg-email="@Localizer["Err_Email"]" data-msg-email-invalid="@Localizer["Err_EmailInvalid"]" data-msg-address="@Localizer["Err_Address"]" data-msg-instapay="@Localizer["InstaPay_Required"]" data-msg-instapay-invalid="@Localizer["InstaPay_Invalid"]">
     <div asp-validation-summary="All" class="validation"></div>
     <input asp-for="CheckoutToken" type="hidden"/>
 
@@ -84,22 +84,6 @@
 
     <h2>@Localizer["Delivery"]</h2>
     <div class="checkout-fields">
-        <div class="field checkout-wide">
-            <label asp-for="ShippingMethodId">@Localizer["Shipping_Area"]</label>
-            <select asp-for="ShippingMethodId" id="shipping-method" required>
-                @foreach (var method in Model.ShippingMethods)
-                {
-                    <option value="@method.Id" data-fee="@method.Fee.ToString(CultureInfo.InvariantCulture)" data-days="@method.MinDays–@method.MaxDays">@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="ar"?method.NameAr:method.NameEn)</option>
-                }
-            </select>
-            @{
-                var selectedMethod = Model.ShippingMethods.FirstOrDefault(m => m.Id == Model.ShippingMethodId) ?? Model.ShippingMethods.FirstOrDefault();
-            }
-            @if (selectedMethod is not null)
-            {
-                <small class="shipping-method-meta" id="shipping-method-meta"><bdi><span id="shipping-meta-days">@selectedMethod.MinDays–@selectedMethod.MaxDays</span></bdi> @Localizer["Business_Days"]</small>
-            }
-        </div>
         <div class="field checkout-wide" data-checkout-address-box data-saved-address="@savedAddress">
             @if (hasSavedAddress)
             {
@@ -180,7 +164,6 @@
     <div class="order-total-row grand"><span>@Localizer["Total"]</span><strong class="order-amount"><bdi><span id="checkout-total" data-subtotal="@Model.Cart.TotalAfterDiscount.ToString(CultureInfo.InvariantCulture)">@Money(Model.TotalWithShipping)</span> EGP</bdi></strong></div>
     <div class="order-total-row payable-summary-row" id="checkout-payable-row" hidden="@(Model.WalletAppliedPreview <= 0 ? "hidden" : null)"><span>@Localizer["Remaining_To_Pay"]</span><strong class="order-amount"><bdi><span id="checkout-payable">@Money(Model.PayablePreview)</span> EGP</bdi></strong></div>
     </div>
-    <p class="muted">@Localizer["Delivery_EstimateNote"]</p>
 </aside>
 <div class="checkout-actions-row">
     <button type="submit" form="checkout-order-form" class="primary-button checkout-submit" data-label-nilepay="@Localizer["PlaceOrder"] →" data-label-wallet="@Localizer["PlaceOrder_Wallet"] →">@(Model.WalletBalance > 0 && Model.UseWallet && Model.PayablePreview == 0 ? Localizer["PlaceOrder_Wallet"].Value : Localizer["PlaceOrder"].Value) →</button>

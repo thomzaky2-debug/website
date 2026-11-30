@@ -96,8 +96,8 @@
                     <div class="track-data-row"><span>@Localizer["CustomerEmail"]</span><strong>@Model.CustomerEmail</strong></div>
                 }
                 <div class="track-data-row"><span>@Localizer["Delivery_Address"]</span><strong>@Model.ShippingAddress</strong></div>
-                <div class="track-data-row"><span>@Localizer["Shipping_Area"]</span><strong>@Model.ShippingMethodName</strong></div>
-                <div class="track-data-row"><span>@Localizer["Business_Days"]</span><strong>@Model.DeliveryMinDays–@Model.DeliveryMaxDays</strong></div>
+                @if(!string.IsNullOrWhiteSpace(Model.ShippingMethodName)){<div class="track-data-row"><span>@Localizer["Shipping_Area"]</span><strong>@Model.ShippingMethodName</strong></div>}
+                @if(Model.DeliveryMaxDays>0){<div class="track-data-row"><span>@Localizer["Business_Days"]</span><strong>@Model.DeliveryMinDays–@Model.DeliveryMaxDays</strong></div>}
                 @if(!string.IsNullOrEmpty(Model.TrackingNumber)){
                     <div class="track-data-row"><span>@Localizer["Carrier"]</span><strong>@Model.Carrier</strong></div>
                     <div class="track-data-row"><span>@Localizer["Tracking_Number"]</span><strong dir="ltr">@Model.TrackingNumber</strong></div>
