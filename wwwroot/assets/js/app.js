@@ -43,7 +43,19 @@ document.querySelectorAll('[data-view-toggle]').forEach(toggle=>{
 });
 document.querySelector('#audit-search')?.addEventListener('input',function(){const q=this.value.toLocaleLowerCase();document.querySelectorAll('#audit-table tbody tr').forEach(r=>r.hidden=!r.textContent.toLocaleLowerCase().includes(q));}, { signal: lifecycle.signal });
 document.querySelectorAll('[data-preview]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.detail-image').src=b.dataset.preview;document.querySelectorAll('[data-preview]').forEach(node=>node.setAttribute('aria-pressed',String(node===b)));const zoom=document.querySelector('[data-product-zoom]');if(zoom)zoom.href=b.dataset.preview;}, { signal: lifecycle.signal }));
-document.querySelectorAll('[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{const msg=f.dataset.confirmMessage||(document.documentElement.lang==='ar'?'تأكيد هذا الإجراء؟':'Confirm this action?');if(!confirm(msg))e.preventDefault();}, { signal: lifecycle.signal }));
+// Two-tap confirm: native confirm() is silently blocked inside the Android WebView app, so the first tap arms the button, the second submits.
+document.querySelectorAll('[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{
+ if(f.dataset.armed==='1'){f.dataset.armed='0';f.querySelector('.confirm-hint')?.remove();return;}
+ e.preventDefault();
+ const ar=document.documentElement.lang==='ar';
+ const msg=f.dataset.confirmMessage||(ar?'تأكيد هذا الإجراء؟':'Confirm this action?');
+ const btn=e.submitter||f.querySelector('button[type="submit"],button:not([type])');
+ if(!btn)return;
+ const original=btn.textContent;
+ f.dataset.armed='1';btn.textContent=ar?'اضغط مرة أخرى للتأكيد':'Tap again to confirm';btn.classList.add('is-armed');
+ const hint=document.createElement('p');hint.className='confirm-hint';hint.setAttribute('role','alert');hint.textContent=msg;f.appendChild(hint);
+ setTimeout(()=>{if(f.dataset.armed!=='1')return;f.dataset.armed='0';btn.textContent=original;btn.classList.remove('is-armed');hint.remove();},5000);
+}, { signal: lifecycle.signal }));
 
 const shipping=document.querySelector('#shipping-method');
 const useWalletToggle=document.querySelector('#use-wallet');
