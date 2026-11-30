@@ -340,8 +340,6 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
                 settings.ContactEmail=model.ContactEmail;settings.ContactPhone=model.ContactPhone;settings.AddressEn=model.AddressEn;settings.AddressAr=model.AddressAr;break;
             case "social":
                 settings.FacebookUrl=model.FacebookUrl;settings.WhatsAppUrl=model.WhatsAppUrl;break;
-            case "free-delivery":
-                settings.FreeDeliveryOfferEnabled=model.FreeDeliveryOfferEnabled;settings.FreeDeliveryOfferThreshold=model.FreeDeliveryOfferThreshold;settings.FreeDeliveryOfferLabelEn=model.FreeDeliveryOfferLabelEn;settings.FreeDeliveryOfferLabelAr=model.FreeDeliveryOfferLabelAr;break;
             case "delivery":
                 settings.DeliveryPolicyEn=model.DeliveryPolicyEn;settings.DeliveryPolicyAr=model.DeliveryPolicyAr;break;
             case "returns":
@@ -364,7 +362,6 @@ public class StoreAdminController(ApplicationDbContext db, CustomerAdminService 
         {
             case "contact": settings.ContactEmail=posted.ContactEmail;settings.ContactPhone=posted.ContactPhone;settings.AddressEn=posted.AddressEn;settings.AddressAr=posted.AddressAr;break;
             case "social": settings.FacebookUrl=posted.FacebookUrl;settings.WhatsAppUrl=posted.WhatsAppUrl;break;
-            case "free-delivery": settings.FreeDeliveryOfferEnabled=posted.FreeDeliveryOfferEnabled;settings.FreeDeliveryOfferThreshold=posted.FreeDeliveryOfferThreshold;settings.FreeDeliveryOfferLabelEn=posted.FreeDeliveryOfferLabelEn;settings.FreeDeliveryOfferLabelAr=posted.FreeDeliveryOfferLabelAr;break;
             case "delivery": settings.DeliveryPolicyEn=posted.DeliveryPolicyEn;settings.DeliveryPolicyAr=posted.DeliveryPolicyAr;break;
             case "returns": settings.ReturnDays=posted.ReturnDays;settings.CheckoutSessionLifetimeMinutes=posted.CheckoutSessionLifetimeMinutes;settings.ReturnsPolicyEn=posted.ReturnsPolicyEn;settings.ReturnsPolicyAr=posted.ReturnsPolicyAr;break;
             case "content-pricing": settings.ContentManagerMarkupPercent=posted.ContentManagerMarkupPercent;break;
