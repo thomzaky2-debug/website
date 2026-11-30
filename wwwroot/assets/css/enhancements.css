@@ -5442,3 +5442,9 @@ body .offers-strip-text{font-size:.92rem}
 body .order-discount-row strong{direction:ltr;unicode-bidi:isolate}
 body .offer-facts bdi{direction:ltr;unicode-bidi:isolate}
 body .offers-strip-more{direction:ltr;unicode-bidi:isolate;font-size:.8rem;background:rgba(255,255,255,.2);border-radius:999px;padding:.1rem .5rem;white-space:nowrap}
+
+/* Fixed per-customer discount */
+.customer-discount-note{display:block;color:var(--success,#1a7f4b);font-weight:600;margin-top:.2rem}
+.customer-discount-panel{margin-block:1rem}
+.customer-discount-panel input[name=amount]{max-width:12rem}
+.order-total-row[hidden]{display:none}

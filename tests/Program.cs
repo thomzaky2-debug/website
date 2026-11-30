@@ -488,6 +488,13 @@ Check(EmailOtp.ShouldDeferSignInForEmailGate(waVerified, emailConfirmed: false),
 Check(!EmailOtp.ShouldDeferSignInForEmailGate(waVerified, emailConfirmed: true), "phone verify with confirmed email signs in normally");
 Check(!EmailOtp.ShouldDeferSignInForEmailGate(emailVerified, emailConfirmed: false), "email challenge itself never defers sign-in");
 
+// ---- Customer fixed discount ----
+{
+    Check(CustomerDiscountService.Apply(200m,50m)==150m,"customer discount takes the fixed amount off one unit");
+    Check(CustomerDiscountService.Apply(30m,50m)==0.01m,"customer discount never takes a unit below 0.01");
+    Check(CustomerDiscountService.Apply(200m,0m)==200m,"no customer discount leaves the price alone");
+    Check(CustomerDiscountService.Parse("50")==50m && CustomerDiscountService.Parse("-5")==0m && CustomerDiscountService.Parse("abc")==0m,"customer discount parses safely");
+}
 // ---- Offers ----
 {
     var pct=new Offer{Id=1,Kind=OfferKinds.Percent,Value=15m,Scope=OfferScopes.All,TitleEn="a",TitleAr="a"};
