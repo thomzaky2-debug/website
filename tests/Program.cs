@@ -368,6 +368,25 @@ try { await imgSvc.SaveAsync([new Microsoft.AspNetCore.Http.FormFile(new MemoryS
 catch (InvalidDataException) { invalidRejected = true; }
 Check(invalidRejected, "invalid file bytes rejected even with .png extension");
 
+// DataProtection keys in the database: encrypted at rest, wrong secret skipped, DB unavailable falls back to the folder.
+{
+    var k1 = DbXmlRepository.DeriveKey("Server=s;Database=d;User Id=u;Password=secret-one;");
+    var k2 = DbXmlRepository.DeriveKey("Server=other-host;Database=d2;User Id=u;Password=secret-one;");
+    var k3 = DbXmlRepository.DeriveKey("Server=s;Database=d;User Id=u;Password=secret-two;");
+    var xmlText = "<key id=\"abc\"><descriptor>PLAINTEXT-FIXTURE</descriptor></key>";
+    var enc = DbXmlRepository.Encrypt(xmlText, k1);
+    Check(!enc.Contains("PLAINTEXT-FIXTURE") && !enc.Contains("descriptor") && enc.StartsWith("enc1:"), "stored key XML is encrypted (no plaintext in the column value)");
+    Check(DbXmlRepository.Decrypt(enc, k1) == xmlText, "encrypted key XML round-trips");
+    Check(DbXmlRepository.Decrypt(enc, k2) == xmlText, "same database login with a different host still decrypts");
+    Check(DbXmlRepository.Decrypt(enc, k3) is null, "a changed database password cannot decrypt old keys and is skipped, not thrown");
+    Check(DbXmlRepository.Decrypt(xmlText, k1) is null && DbXmlRepository.Decrypt(enc[..^4], k1) is null, "plaintext or tampered values are rejected");
+    var fbDir = new DirectoryInfo(Path.Combine(Path.GetTempPath(), "nileshop-dpkeys-unavail-" + Guid.NewGuid().ToString("N")));
+    var fb = new Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository(fbDir, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+    var down = new DbXmlRepository("Server=127.0.0.1,1;Database=x;User Id=u;Password=p;Connect Timeout=1;Encrypt=False", fb, Microsoft.Extensions.Logging.Abstractions.NullLogger<DbXmlRepository>.Instance);
+    down.StoreElement(new System.Xml.Linq.XElement("key", "fallback-fixture"), "k");
+    Check(fbDir.GetFiles().Length == 1 && down.GetAllElements().Count == 1, "database unavailable: keys fall back to the folder store without throwing");
+}
+
 
 // Presentation money format: invariant culture, dot decimal, two decimals.
 Check(MoneyText.Format(1234.567m)=="1,234.57","money format groups with dot decimal");

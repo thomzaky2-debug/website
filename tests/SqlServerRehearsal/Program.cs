@@ -202,7 +202,19 @@ if (phase == "verify")
         await using (var c1 = new Microsoft.Data.SqlClient.SqlConnection(connStr)) { await c1.OpenAsync(); await using var cmd = c1.CreateCommand(); cmd.CommandText = script; await cmd.ExecuteNonQueryAsync(); }
     new DbXmlRepository(connStr, folder, log).StoreElement(new System.Xml.Linq.XElement("key", "db-fixture"), "k1");
     var all = new DbXmlRepository(connStr, folder, log).GetAllElements();
-    Check(all.Count == 1 && all.First().Value == "db-fixture", "script is idempotent; a fresh repository reads the key back from SQL Server");
+    Check(all.Count == 1 && all.First().Value == "db-fixture", "script is idempotent; a fresh repository (simulated restart) reads the key back from SQL Server");
+    string rawColumn;
+    await using (var c2 = new Microsoft.Data.SqlClient.SqlConnection(connStr)) { await c2.OpenAsync(); await using var q = c2.CreateCommand(); q.CommandText = "SELECT TOP 1 [Xml] FROM dbo.DataProtectionKeys"; rawColumn = (string)(await q.ExecuteScalarAsync())!; }
+    Check(rawColumn.StartsWith("enc1:") && !rawColumn.Contains("db-fixture"), "the Xml column holds only encrypted text");
+    var wrongSecret = new DbXmlRepository(connStr, folder, log, DbXmlRepository.DeriveKey("User Id=u;Password=a-different-password"));
+    Check(wrongSecret.GetAllElements().Count == 0, "a repository with a different database password skips undecryptable keys instead of failing");
+    // End to end: protect with one provider, unprotect with a brand-new provider over the same table.
+    var sc1 = new ServiceCollection();
+    sc1.AddDataProtection().SetApplicationName("NileShop").AddKeyManagementOptions(o => o.XmlRepository = new DbXmlRepository(connStr, folder, log));
+    var tok = sc1.BuildServiceProvider().GetRequiredService<IDataProtectionProvider>().CreateProtector("cookie-test").Protect("session-fixture");
+    var sc2 = new ServiceCollection();
+    sc2.AddDataProtection().SetApplicationName("NileShop").AddKeyManagementOptions(o => o.XmlRepository = new DbXmlRepository(connStr, folder, log));
+    Check(sc2.BuildServiceProvider().GetRequiredService<IDataProtectionProvider>().CreateProtector("cookie-test").Unprotect(tok) == "session-fixture", "a payload protected before a restart unprotects after it, keys read from SQL Server");
 }
 
 sealed class StagingEnv : IHostEnvironment
