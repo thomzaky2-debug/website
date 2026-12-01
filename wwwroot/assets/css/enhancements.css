@@ -5453,3 +5453,7 @@ body .offers-strip-more{direction:ltr;unicode-bidi:isolate;font-size:.8rem;backg
 .settings-page .settings-nav a.is-active{background:var(--surface,#e6f3f2);color:var(--teal,#087d81)}
 .settings-page [hidden]{display:none !important}
 @media(max-width:720px){.settings-page .settings-nav{position:static;overflow-x:auto;-webkit-overflow-scrolling:touch}.settings-page .settings-nav a{white-space:nowrap}}
+
+/* Toasts sit above a sticky bottom action bar (admin product form, checkout) instead of covering it */
+body:has(.entry-save-bar) .toast-container,
+body:has(.checkout-actions-row) .toast-container { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
