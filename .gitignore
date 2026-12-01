@@ -27,3 +27,6 @@ core.*
 
 .dataprotection-keys/
 wwwroot/assets/uploads/
+android/.gradle/
+android/app/build/
+android/local.properties
