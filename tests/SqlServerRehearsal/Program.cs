@@ -186,6 +186,25 @@ else
     throw new ArgumentException($"Unknown phase: {phase}");
 }
 
+if (phase == "verify")
+{
+    // DataProtection keys in SQL Server: the idempotent script runs twice, keys written by one repository instance are read by a fresh one,
+    // and without the table the repository falls back to the folder store.
+    var script = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "../../../../../scripts/DataProtectionKeys.sql"));
+    var fallbackDir = new DirectoryInfo(Path.Combine(Path.GetTempPath(), "nileshop-dpkeys-fallback-" + Guid.NewGuid().ToString("N")));
+    var folder = new Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository(fallbackDir, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+    var log = Microsoft.Extensions.Logging.Abstractions.NullLogger<DbXmlRepository>.Instance;
+    await using (var c0 = new Microsoft.Data.SqlClient.SqlConnection(connStr)) { await c0.OpenAsync(); await using var d = c0.CreateCommand(); d.CommandText = "IF OBJECT_ID(N'dbo.DataProtectionKeys', N'U') IS NOT NULL DROP TABLE dbo.DataProtectionKeys"; await d.ExecuteNonQueryAsync(); }
+    var noTable = new DbXmlRepository(connStr, folder, log);
+    noTable.StoreElement(new System.Xml.Linq.XElement("key", "folder-fixture"), "k0");
+    Check(fallbackDir.GetFiles().Length == 1, "without dbo.DataProtectionKeys the key goes to the folder store");
+    for (var i = 0; i < 2; i++)
+        await using (var c1 = new Microsoft.Data.SqlClient.SqlConnection(connStr)) { await c1.OpenAsync(); await using var cmd = c1.CreateCommand(); cmd.CommandText = script; await cmd.ExecuteNonQueryAsync(); }
+    new DbXmlRepository(connStr, folder, log).StoreElement(new System.Xml.Linq.XElement("key", "db-fixture"), "k1");
+    var all = new DbXmlRepository(connStr, folder, log).GetAllElements();
+    Check(all.Count == 1 && all.First().Value == "db-fixture", "script is idempotent; a fresh repository reads the key back from SQL Server");
+}
+
 sealed class StagingEnv : IHostEnvironment
 {
     public string EnvironmentName { get; set; } = "Staging";
