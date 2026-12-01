@@ -115,7 +115,15 @@ var dataProtection = builder.Services.AddDataProtection().SetApplicationName("Ni
 var keyDirectory = builder.Configuration["DataProtection:KeysPath"];
 if (string.IsNullOrWhiteSpace(keyDirectory))
     keyDirectory = Path.Combine(builder.Environment.ContentRootPath, ".dataprotection-keys");
-dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
+var folderKeys = new Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository(new DirectoryInfo(keyDirectory), Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+if (sqlite) dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
+else {
+    // Keys live in SQL Server when dbo.DataProtectionKeys exists (scripts/DataProtectionKeys.sql), otherwise in the folder.
+    var keyConn = builder.Configuration.GetConnectionString("DefaultConnection") ?? "";
+    builder.Services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>>(sp =>
+        new Microsoft.Extensions.Options.ConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>(o =>
+            o.XmlRepository = new NileShop.Services.DbXmlRepository(keyConn, folderKeys, sp.GetRequiredService<ILogger<NileShop.Services.DbXmlRepository>>())));
+}
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<CatalogService>();
