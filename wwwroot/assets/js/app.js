@@ -43,18 +43,44 @@ document.querySelectorAll('[data-view-toggle]').forEach(toggle=>{
 });
 document.querySelector('#audit-search')?.addEventListener('input',function(){const q=this.value.toLocaleLowerCase();document.querySelectorAll('#audit-table tbody tr').forEach(r=>r.hidden=!r.textContent.toLocaleLowerCase().includes(q));}, { signal: lifecycle.signal });
 document.querySelectorAll('[data-preview]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.detail-image').src=b.dataset.preview;document.querySelectorAll('[data-preview]').forEach(node=>node.setAttribute('aria-pressed',String(node===b)));const zoom=document.querySelector('[data-product-zoom]');if(zoom)zoom.href=b.dataset.preview;}, { signal: lifecycle.signal }));
-// Two-tap confirm: native confirm() is silently blocked inside the Android WebView app, so the first tap arms the button, the second submits.
-document.querySelectorAll('[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{
- if(f.dataset.armed==='1'){f.dataset.armed='0';f.querySelector('.confirm-hint')?.remove();return;}
+// Two-step confirm for destructive admin actions (data-confirm / data-confirm-delete).
+// Native confirm() is silently blocked inside the Android WebView app and can be suppressed by the
+// browser, so the first submit only arms the form: the submit button turns red and says a second tap
+// confirms, a hint names what is about to be deleted, and an explicit Cancel sits next to it. The
+// second submit goes through unchanged.
+// The armed state has no timer. It used to reset silently after 5 seconds, so a second click that came
+// later did nothing at all and the delete looked dead. It now clears only when the user confirms,
+// presses Cancel, clicks elsewhere, or presses Escape.
+const armedConfirms = new Set();
+const confirmButton = f => f.querySelector('button[type="submit"],button:not([type])');
+const disarmConfirm = f => {
+ if(f.dataset.armed!=='1')return;
+ f.dataset.armed='0';armedConfirms.delete(f);
+ const b=confirmButton(f);
+ if(b){ if(b.dataset.confirmOriginal!==undefined){b.textContent=b.dataset.confirmOriginal;delete b.dataset.confirmOriginal;} b.classList.remove('is-armed'); }
+ f.querySelector('.confirm-hint')?.remove();
+ f.querySelector('.confirm-cancel')?.remove();
+};
+document.addEventListener('click',e=>{armedConfirms.forEach(f=>{if(!f.contains(e.target))disarmConfirm(f);});}, { signal: lifecycle.signal });
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&armedConfirms.size)armedConfirms.forEach(disarmConfirm);}, { signal: lifecycle.signal });
+document.querySelectorAll('form[data-confirm],form[data-confirm-delete]').forEach(f=>f.addEventListener('submit',e=>{
+ if(f.dataset.armed==='1'){disarmConfirm(f);return;}
  e.preventDefault();
  const ar=document.documentElement.lang==='ar';
  const msg=f.dataset.confirmMessage||(ar?'تأكيد هذا الإجراء؟':'Confirm this action?');
- const btn=e.submitter||f.querySelector('button[type="submit"],button:not([type])');
+ const btn=e.submitter||confirmButton(f);
  if(!btn)return;
- const original=btn.textContent;
- f.dataset.armed='1';btn.textContent=ar?'اضغط مرة أخرى للتأكيد':'Tap again to confirm';btn.classList.add('is-armed');
+ const label=f.dataset.confirmLabel||f.dataset.confirmDelete||(ar?'اضغط مرة أخرى للتأكيد':'Tap again to confirm');
+ armedConfirms.forEach(disarmConfirm);
+ btn.dataset.confirmOriginal=btn.textContent;
+ btn.textContent=label;btn.classList.add('is-armed');
  const hint=document.createElement('p');hint.className='confirm-hint';hint.setAttribute('role','alert');hint.textContent=msg;f.appendChild(hint);
- setTimeout(()=>{if(f.dataset.armed!=='1')return;f.dataset.armed='0';btn.textContent=original;btn.classList.remove('is-armed');hint.remove();},5000);
+ const cancel=document.createElement('button');
+ cancel.type='button';cancel.className='confirm-cancel';cancel.textContent=ar?'إلغاء':'Cancel';
+ cancel.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();disarmConfirm(f);try{btn.focus({preventScroll:true});}catch{}});
+ f.appendChild(cancel);
+ f.dataset.armed='1';armedConfirms.add(f);
+ try{btn.focus({preventScroll:true});}catch{}
 }, { signal: lifecycle.signal }));
 
 const useWalletToggle=document.querySelector('#use-wallet');
