@@ -51,21 +51,6 @@
     });
     if (empty) empty.hidden = shown !== 0;
   }
-  document.querySelectorAll('form[data-confirm-delete]').forEach(function(deleteForm){
-    deleteForm.addEventListener('submit', function(ev){
-      if (deleteForm.dataset.armed === '1') return;
-      ev.preventDefault();
-      deleteForm.dataset.armed = '1';
-      var button = deleteForm.querySelector('button');
-      var original = button.textContent;
-      button.textContent = deleteForm.getAttribute('data-confirm-delete');
-      setTimeout(function(){
-        if (deleteForm.dataset.armed !== '1') return;
-        deleteForm.dataset.armed = '0';
-        button.textContent = original;
-      }, 5000);
-    });
-  });
   search.addEventListener('input', apply);
   chips.forEach(function(chip){
     chip.addEventListener('click', function(){
